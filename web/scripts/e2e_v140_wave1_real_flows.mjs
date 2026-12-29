@@ -1,0 +1,128 @@
+// Late Wave 1B real-backend flows (V14-24 image PDF, V14-26 free exports, V14-27 season cancel)
+// split out to keep every script file inside the <=600-line budget.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+export async function runLateReal(ctx) {
+  const { page, browser, loc, btn, api, request, waitResponse, lastRequest, go, stack, art, base, authBase, authHeaders } = ctx
+    // ---------- V14-24: scanned PDF rejection, explicit image-page mode, preview vision, derived transcript ----------
+    const scanPath = stack.makePdf('scanned.pdf', { count: 2, blank: true })
+    const scanForm = new FormData()
+    scanForm.append('kind', 'pdf')
+    scanForm.append('pages', JSON.stringify([{ page: 1, text: '' }, { page: 2, text: '' }]))
+    scanForm.append('title', '扫描原件')
+    scanForm.append('file', new Blob([readFileSync(scanPath)], { type: 'application/pdf' }), 'scanned.pdf')
+    const oldScan = await request('/v3/sources', 'POST', undefined, scanForm)
+    assert.equal(oldScan.status, 422)
+    assert.equal((await oldScan.json()).detail, 'scanned_pdf')
+    await go('learn')
+    await loc('[aria-label="导入资料"]:visible').first().click()
+    const dialog = loc('.dialog').filter({ hasText: '添加资料' })
+    await dialog.waitFor()
+    await dialog.locator('.seg-item').filter({ hasText: /^PDF$/ }).click()
+    await dialog.locator('input[type=file]').setInputFiles(scanPath)
+    await dialog.getByRole('button', { name: '导入', exact: true }).click()
+    await dialog.locator('[data-image-pdf-import]').waitFor()
+    assert.match(await dialog.innerText(), /scanned_pdf/)
+    const imagePdfResP = waitResponse('POST', '/v3/sources/image-pdf')
+    await dialog.locator('[data-image-pdf-import]').click()
+    const imagePdfRes = await imagePdfResP
+    assert.equal(imagePdfRes.status(), 201)
+    const imagePdf = await imagePdfRes.json()
+    assert.equal(imagePdf.origin, 'image_pdf')
+    assert.equal(imagePdf.capabilities.image_mode, true)
+    assert.equal(imagePdf.capabilities.text_layer, false)
+    await loc('.reader-footer').filter({ hasText: '图页模式' }).waitFor()
+    await loc('.pdf-page canvas').first().waitFor()
+    await page.waitForFunction(() => {
+      const b = Array.from(document.querySelectorAll('button')).find((el) => el.textContent?.includes('框选公式/图表'))
+      return b && !b.disabled
+    })
+    await page.getByRole('button', { name: '框选公式/图表' }).click()
+    const boxEl = loc('.pdf-box').first()
+    await boxEl.waitFor()
+    const box = await boxEl.boundingBox()
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 8 })
+    await page.mouse.up()
+    await loc('[data-image-transcribe]').waitFor()
+    await loc('[data-image-transcribe]').click()
+    await loc('[data-outbound-preview]').waitFor()
+    await loc('[data-outbound-summary]').waitFor()
+    assert.match(await loc('[data-outbound-service]').innerText(), /test-vision/)
+    assert.ok((await loc('[data-outbound-summary]').innerText()).trim().length > 0)
+    const transcribeP = page.waitForResponse((r) =>
+      r.request().method() === 'POST' && /\/v3\/sources\/[^/]+\/transcribe$/.test(new URL(r.url()).pathname))
+    await loc('[data-outbound-confirm]').click()
+    await loc('.ask-panel').waitFor()
+    const transcribeRes = await transcribeP
+    assert.equal(transcribeRes.status(), 201)
+    const transcribed = await transcribeRes.json()
+    assert.equal(transcribed.saved_as, 'transcribed')
+    assert.equal(transcribed.review_required, true)
+    assert.equal(transcribed.source_id, imagePdf.source_id)
+    const derived = await api('/v3/sources/' + transcribed.derived_source_id)
+    assert.equal(derived.origin, 'transcribed')
+    assert.match(derived.title, /AI 转写·待核对/)
+    const derivedUnits = await api(`/v3/sources/${transcribed.derived_source_id}/units`)
+    assert.match(derivedUnits.items[0].body, /图框转写/)
+    assert.deepEqual(derivedUnits.items[0].locator, { type: 'pdf', page: 1 })
+    const originalUnits = await api(`/v3/sources/${imagePdf.source_id}/units`)
+    assert.ok(originalUnits.items.every((u) => u.body === ''), 'original image-page atoms stay untouched')
+    console.log('PASS V14-24 real scanned_pdf rejection, image-page import, vision preview and transcribed source')
+
+    // ---------- V14-26: permanently free offline HTML self-test and Anki TSV ----------
+    await go('studio?artifact=' + art.id)
+    await loc('.studio-sheet[data-kind="flashcards"]').waitFor()
+    await loc('[data-export-selftest]').waitFor()
+    assert.equal(await loc('[data-testid="membership-modal"]').count(), 0, 'free exports have no membership gate')
+    const [htmlDownload] = await Promise.all([page.waitForEvent('download'), loc('[data-export-selftest]').click()])
+    assert.match(htmlDownload.suggestedFilename(), /\.html$/)
+    const htmlPath = stack.dir + '/selftest-download.html'
+    await htmlDownload.saveAs(htmlPath)
+    const html = readFileSync(htmlPath, 'utf8')
+    assert.match(html, /Content-Security-Policy/)
+    assert.match(html, /default-src 'none'/)
+    assert.match(html, /script-src 'unsafe-inline'/)
+    assert.ok(!/https?:\/\//.test(html), 'offline HTML references no remote URL')
+    assert.ok(!/<(?:script|link|iframe|object|form)[^>]+(?:src|href)=/i.test(html), 'no external resources')
+    const offline = await browser.newPage()
+    const offlineRequests = []
+    offline.on('request', (r) => offlineRequests.push(r.url()))
+    await offline.goto('file://' + htmlPath)
+    await offline.locator('#flip').click()
+    await offline.locator('#back:not(.hidden)').waitFor()
+    await offline.locator('#next').click()
+    assert.match(await offline.locator('#front').innerText(), /可导/)
+    assert.deepEqual(offlineRequests.filter((u) => !u.startsWith('file://')), [], 'offline HTML makes zero network requests')
+    await offline.close()
+    const [tsvDownload] = await Promise.all([page.waitForEvent('download'), loc('[data-export-anki]').click()])
+    assert.match(tsvDownload.suggestedFilename(), /\.tsv$/)
+    const tsv = readFileSync(await tsvDownload.path(), 'utf8')
+    assert.match(tsv, /^#separator:tab\n#html:true\n/)
+    assert.ok(tsv.split('\n').some((line) => line.includes('\t') && line.includes('____')))
+    assert.match(tsv, /笔记|PDF/)
+    console.log('PASS V14-26 real free offline HTML self-test (zero requests) + Anki TSV from same confirmed work')
+
+    // ---------- V14-27: cancel season + reason ----------
+    await go('settings?section=usage-account')
+    await loc('[data-settings-card="membership-manage"]').waitFor()
+    await loc('[data-season-cancel]').waitFor()
+    await loc('.sc-manage-cancel').getByRole('radio', { name: '没帮到我' }).click()
+    const cancelP = waitResponse('POST', '/auth/season/cancel')
+    await loc('[data-season-cancel]').click()
+    assert.equal((await cancelP).status(), 200)
+    assert.deepEqual(lastRequest('POST', '/auth/season/cancel').body, { reason: 'not_useful' })
+    await loc('[data-season-cancelled]').waitFor()
+    assert.match(await loc('[data-season-cancelled]').innerText(), /已记录退出原因/)
+    let afterCancel = null
+    for (let i = 0; i < 20; i++) {
+      afterCancel = await (await fetch(authBase + '/auth/me', { headers: authHeaders })).json()
+      if (afterCancel.user.plan === 'free') break
+      await page.waitForTimeout(100)
+    }
+    assert.equal(afterCancel.user.plan, 'free')
+    console.log('PASS V14-27 real season cancel + reason, free access restored')
+
+}

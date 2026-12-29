@@ -1,0 +1,22 @@
+.v8-source-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3, #8a7f72);
+  font: inherit;
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.v8-source-delete:hover,
+.v8-source-delete:focus-visible {
+  color: #b5452f;
+  background: rgba(181, 69, 47, 0.1);
+}
+.v8-source-row {
+  gap: 2px;
+}

@@ -1,0 +1,192 @@
+/* RubberSegment: spring-physics segmented control with double-layer clip-path text. */
+
+.rubber-segment {
+  --rs-track: var(--surface-2);
+  --rs-track-edge: var(--line-strong);
+  --rs-thumb: var(--accent);
+  --rs-thumb-shadow: color-mix(in srgb, var(--accent) 34%, transparent);
+  --rs-text: var(--text-2);
+  --rs-active-text: var(--text-on-accent);
+  --rs-inset: 3px;
+  --rs-radius: 12px;
+  display: inline-block;
+  max-width: 100%;
+  border-radius: calc(var(--rs-radius) + var(--rs-inset));
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rubber-segment:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 3px;
+}
+
+.rubber-segment.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.rubber-segment__track {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  border-radius: calc(var(--rs-radius) + var(--rs-inset));
+  background: var(--rs-track);
+  box-shadow: inset 0 0 0 1px var(--rs-track-edge), inset 0 1px 2px rgba(40, 28, 18, 0.06);
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.rubber-segment[data-disabled] .rubber-segment__track,
+.rubber-segment.is-disabled .rubber-segment__track {
+  cursor: default;
+}
+
+.rubber-segment__track:active {
+  cursor: grabbing;
+}
+
+.rubber-segment__thumb {
+  position: absolute;
+  top: var(--rs-inset);
+  left: 0;
+  height: calc(100% - var(--rs-inset) * 2);
+  width: 0;
+  box-sizing: border-box;
+  border-radius: var(--rs-radius);
+  background: var(--rs-thumb);
+  box-shadow: 0 1px 2px rgba(40, 28, 18, 0.14), 0 3px 10px -2px var(--rs-thumb-shadow);
+  pointer-events: none;
+  will-change: transform, width;
+  z-index: 1;
+}
+
+.rubber-segment__items {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--rs-inset);
+}
+
+.rubber-segment__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--rs-radius);
+  background: transparent;
+  color: var(--rs-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-base) var(--ease);
+}
+
+.rubber-segment__item:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.rubber-segment__item:focus-visible {
+  outline: none;
+}
+
+.rubber-segment__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rubber-segment__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.rubber-segment__label svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.rubber-segment__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: var(--rs-inset);
+  box-sizing: border-box;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0 round var(--rs-radius));
+  will-change: clip-path;
+}
+
+.rubber-segment__overlay-items {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.rubber-segment__overlay-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  box-sizing: border-box;
+  color: var(--rs-active-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rubber-segment--equal .rubber-segment__item,
+.rubber-segment--equal .rubber-segment__overlay-slot {
+  flex: 1 1 0;
+}
+
+.rubber-segment--sm .rubber-segment__track {
+  height: 32px;
+}
+
+.rubber-segment--sm .rubber-segment__item,
+.rubber-segment--sm .rubber-segment__overlay-slot {
+  font-size: 12px;
+  padding: 0 11px;
+}
+
+.rubber-segment--md .rubber-segment__track {
+  height: 38px;
+}
+
+.rubber-segment--lg .rubber-segment__track {
+  height: 46px;
+}
+
+.rubber-segment--lg .rubber-segment__item,
+.rubber-segment--lg .rubber-segment__overlay-slot {
+  font-size: 14px;
+  padding: 0 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rubber-segment__item {
+    transition: none;
+  }
+}

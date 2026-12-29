@@ -1,0 +1,27 @@
+.byok-boundary {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(120, 98, 74, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 252, 246, 0.6);
+  color: var(--ink-2, #4b4034);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.byok-boundary svg { flex: none; margin-top: 2px; }
+.byok-boundary strong { display: block; margin-bottom: 4px; font-size: 13px; }
+.byok-boundary p { margin: 0 0 4px; }
+.byok-boundary p:last-child { margin-bottom: 0; }
+.byok-form .sc-mode-tabs,
+.byok-form .desk-mode { margin-bottom: 10px; }
+.byok-form .sc-preset-btns,
+.byok-form .desk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.byok-form .sc-inline-actions,
+.byok-form .desk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.byok-form .sc-alert,
+.byok-form .desk-ok,
+.byok-form .desk-warn { margin-top: 8px; }

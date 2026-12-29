@@ -1,0 +1,38 @@
+/* V14-19 card draft box + CardLint. Lazy-loaded; never part of the cold entry CSS. */
+.card-draft-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(5px);
+}
+.card-draft-sheet {
+  width: min(640px, 100%);
+  max-height: min(84vh, 820px);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px 22px 24px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.26);
+}
+.card-draft-head { display: flex; align-items: center; justify-content: space-between; }
+.card-draft-head h2 { margin: 0; font-size: 17px; color: var(--text); }
+.card-draft-note { margin: 8px 0 16px; font-size: var(--fs-12); color: var(--text-3); }
+.card-draft-empty { font-size: var(--fs-13); color: var(--text-3); }
+.card-draft-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.card-draft-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+.card-draft-card + .card-draft-card { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.card-draft-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.card-draft-field > span { font-size: var(--fs-12); color: var(--text-2); }
+.card-lint { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.card-lint-ok { font-size: var(--fs-12); color: var(--solid, #2e7d32); }
+.card-lint-issue { font-size: var(--fs-12); color: var(--text-2); padding-left: 10px; position: relative; }
+.card-lint-issue::before { content: '⚠'; position: absolute; left: 0; }
+.card-lint-issue.is-missing_origin { color: var(--blind, #c62828); }
+.card-draft-actions { display: flex; gap: 8px; }
+@media (max-width: 640px) { .card-draft-overlay { padding: 12px; } }

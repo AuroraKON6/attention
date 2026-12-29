@@ -1,0 +1,398 @@
+/* ---------- Live-preview Markdown editor (CodeMirror 6) ---------- */
+.note-editor-host {
+  min-height: 40vh;
+}
+.note-editor-host .cm-editor {
+  font-size: 17px;
+  color: var(--text);
+  background: transparent;
+}
+.note-editor-host .cm-editor.cm-focused {
+  outline: none;
+}
+.note-editor-host .cm-scroller {
+  overflow: visible;
+  font-family: var(--font-sans);
+  line-height: 1.75;
+  letter-spacing: .012em;
+}
+.note-editor-host .cm-content {
+  padding: 0 0 4px;
+  caret-color: var(--accent);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.note-editor-host .cm-line {
+  padding: 0;
+}
+.note-editor-host .cm-content ::selection,
+.note-editor-host .cm-line::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.note-editor-host .cm-placeholder {
+  color: var(--text-4);
+}
+.note-editor-host .cm-editor[contenteditable='false'] .cm-content,
+.note-editor-host .cm-content[contenteditable='false'] {
+  opacity: 0.75;
+}
+
+/* Headings */
+.has-source .note-editor-host .cm-editor { font-size: 16px; }
+.cm-line.cm-h {
+  font-family: var(--font-serif);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.cm-line.cm-h1 {
+  padding-top: 0.6em;
+  font-size: 1.7em;
+  line-height: 1.35;
+}
+.cm-line.cm-h2 {
+  padding-top: 0.36em;
+  font-size: 1.32em;
+  line-height: 1.4;
+}
+.cm-line.cm-h3 {
+  padding-top: 0.45em;
+  font-size: 1.16em;
+}
+.cm-line.cm-h4,
+.cm-line.cm-h5,
+.cm-line.cm-h6 {
+  padding-top: 0.3em;
+  font-size: 1em;
+}
+
+/* Inline marks */
+.cm-strong {
+  font-weight: 650;
+}
+.cm-em {
+  font-style: italic;
+}
+.cm-strike {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.cm-inline-code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-sunken);
+}
+.cm-link,
+.cm-cite {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.cm-link[data-href],
+.cm-wikilink[data-wiki] {
+  cursor: pointer;
+}
+.cm-cite {
+  text-decoration-style: dotted;
+}
+
+/* Wiki links: resolved, ambiguous, unresolved */
+.cm-wikilink {
+  color: var(--accent-ink);
+  border-radius: 3px;
+}
+.cm-wikilink:not(.is-source) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  text-underline-offset: 3px;
+}
+.cm-wikilink.is-ambiguous {
+  color: var(--fading);
+  text-decoration-style: wavy;
+}
+.cm-wikilink.is-unresolved {
+  color: var(--text-3);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--line-strong);
+}
+.cm-wikilink.is-source {
+  background: var(--accent-softer);
+}
+@media (hover: hover) {
+  .cm-wikilink[data-wiki]:hover,
+  .cm-link[data-href]:hover {
+    background: var(--accent-softer);
+  }
+}
+
+/* Block quotes, lists, tasks, rules */
+.cm-line.cm-quote {
+  padding-left: 16px;
+  color: var(--text-2);
+  background: var(--accent-softer);
+  box-shadow: inset 3px 0 0 var(--accent);
+  line-height: 2;
+}
+.cm-bullet {
+  display: inline-block;
+  width: 1.1em;
+  color: var(--accent);
+  text-align: center;
+}
+.cm-list-num {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.cm-task {
+  width: 15px;
+  height: 15px;
+  margin: 0 6px 0 2px;
+  vertical-align: -2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.cm-task-done {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-4);
+}
+.cm-line.cm-hr {
+  position: relative;
+  color: var(--text-4);
+}
+.cm-line.cm-hr::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* Fenced code */
+.cm-line.cm-codeblock {
+  position: relative;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  background: var(--bg-sunken);
+}
+.cm-line.cm-codeblock-begin {
+  padding-top: 6px;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+.cm-line.cm-codeblock-end {
+  padding-bottom: 6px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+.cm-line.cm-codeblock-begin.cm-codeblock-end {
+  border-radius: var(--r-md);
+}
+.cm-line.cm-codeblock-begin.cm-fence-quiet {
+  min-height: 30px;
+}
+.cm-line.cm-fence-quiet {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-4);
+}
+.cm-code-tools {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+}
+.cm-code-lang {
+  font-size: var(--fs-11);
+  color: var(--text-4);
+}
+.cm-code-copy {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-11);
+  color: var(--text-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.cm-code-copy:hover {
+  color: var(--text);
+}
+
+/* Math (KaTeX loads only once a formula is on screen) */
+.cm-math {
+  cursor: text;
+}
+.cm-math-inline {
+  padding: 0 1px;
+}
+.cm-math-block {
+  display: block;
+  margin: 6px 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+.cm-math.is-pending {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--text-3);
+}
+.cm-math.is-error {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--blind);
+  text-decoration: underline wavy color-mix(in srgb, var(--blind) 50%, transparent);
+  text-underline-offset: 4px;
+}
+.cm-math-src {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--accent-ink);
+}
+.cm-math .katex {
+  font-size: 1.08em;
+}
+
+/* Wiki completion popup */
+.note-editor-host .cm-tooltip {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.note-editor-host .cm-tooltip-autocomplete > ul {
+  max-height: 260px;
+  min-width: 240px;
+  max-width: min(420px, 80vw);
+  padding: 4px;
+  font-family: var(--font-sans);
+}
+.note-editor-host .cm-tooltip-autocomplete > ul > li {
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.note-editor-host .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  color: var(--text);
+  background: var(--accent-softer);
+}
+.note-editor-host .cm-completionDetail {
+  margin-left: 8px;
+  font-style: normal;
+  font-size: var(--fs-12);
+  color: var(--text-4);
+}
+.note-editor-host .cm-completionMatchedText {
+  text-decoration: none;
+  color: var(--accent-ink);
+}
+
+@media (max-width: 767px) {
+  .note-editor-host .cm-editor {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .cm-task {
+    width: 20px;
+    height: 20px;
+    vertical-align: -4px;
+  }
+  .cm-line.cm-codeblock-begin.cm-fence-quiet {
+    min-height: 52px;
+    padding-top: 16px;
+  }
+  .cm-code-copy {
+    height: 44px;
+    padding: 0 12px;
+  }
+  .note-editor-host .cm-tooltip-autocomplete > ul > li {
+    padding: 11px 12px;
+  }
+}
+
+/* ---------- 笔记裁图灯箱 ---------- */
+.citation-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: rgba(24, 21, 18, 0.82);
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  color: #f4efe8;
+}
+.citation-lightbox-stage {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vh, 48px) clamp(12px, 4vw, 48px);
+  overscroll-behavior: contain;
+}
+.citation-lightbox-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1200px);
+  max-height: min(76dvh, 900px);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  transform-origin: center center;
+  transition: transform 140ms var(--ease-out, ease);
+  user-select: none;
+  cursor: zoom-in;
+}
+.citation-lightbox-stage img.is-actual { max-width: none; max-height: none; }
+.citation-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(18, 16, 14, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.citation-lightbox-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+  transition: background var(--t-fast, 120ms) ease;
+}
+.citation-lightbox-bar button:hover { background: rgba(255, 255, 255, 0.18); }
+.citation-lightbox-bar button:focus-visible { outline: 2px solid #f0c9a8; outline-offset: 2px; }
+.citation-lightbox-zoom {
+  min-width: 52px;
+  text-align: center;
+  font: 600 13px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: rgba(244, 239, 232, 0.86);
+}
+[data-theme='dark'] .citation-lightbox { background: rgba(8, 7, 6, 0.9); }
+@media (max-width: 640px) {
+  .citation-lightbox-stage { padding: 12px; }
+  .citation-lightbox-stage img { max-height: 68dvh; border-radius: 8px; }
+  .citation-lightbox-bar { gap: 6px; padding-inline: 8px; }
+}

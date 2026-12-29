@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Lumina release gates. Run check_worker.py outside this entrypoint, never recursively."""
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import os
+import re
+from pathlib import Path
+import secrets
+import shlex
+import subprocess
+import time
+
+
+ROOT = Path(__file__).resolve().parent
+LOG = ROOT / ".orch/runs/run-lumina-v3-w1/logs"
+ENV = {k: v for k, v in os.environ.items()
+       if not k.startswith(("LUMINA_", "VITE_LUMINA_", "LIVEKIT_", "OPENAI_", "DASHSCOPE_", "BAILIAN_", "PG", "PYTHONOPTIMIZE"))}
+ENV["PYTHONUTF8"] = "1"
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True, cwd=ROOT, env=ENV).strip()
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def run(name, command, cwd=ROOT, **extra):
+    line = f"{stamp()} {cwd.name} $ {command}"
+    print(line, flush=True)
+    with (LOG / f"{name}.log").open("w") as log:
+        print(line, file=log, flush=True)
+        code = subprocess.call(shlex.split(command), cwd=cwd, env={**ENV, **extra},
+                               stdout=log, stderr=subprocess.STDOUT)
+        print(f"{stamp()} exit={code}", file=log)
+    lines = (LOG / f"{name}.log").read_text(errors="replace").splitlines()
+    print("\n".join(lines[-(32 if code else 3):]), flush=True)
+    if code or any("SKIP:" in line for line in lines):
+        raise SystemExit(f"{name} failed or skipped, see {LOG / (name + '.log')}")
+    if name in ("labs", "coordinates"):
+        expected = 11 if name == "labs" else 16
+        if not any(re.search(rf"\bpass {expected}$", line) for line in lines):
+            raise SystemExit(f"Expected {expected} passing {name} tests")
+    if name == "pytest" and any(re.search(r"\d+ skipped", line) for line in lines):
+        raise SystemExit("Unexpected skipped tests")
+    if name == "bench_search_quality":
+        if sum(line.startswith("| ") and line.split()[1].isdigit() for line in lines if len(line.split()) > 1) != 50:
+            raise SystemExit("Expected all 50 legacy search targets")
+        if not any(line.startswith("BM25+") and line.split()[1] == "100.00%" for line in lines):
+            raise SystemExit("Legacy rank-1 regression")
+    if name in ("sqlite-live", "pg-live") and "RESULT: PASS  closures=6/6  assertions=143  failures=0" not in lines:
+        raise SystemExit("Missing legacy live assertions")
+
+
+@contextmanager
+def postgres():
+    password = secrets.token_urlsafe(24)
+    cid = subprocess.check_output(
+        ["docker", "run", "-d", "--rm", "-e", "POSTGRES_PASSWORD", "-p", "127.0.0.1::5432",
+         "--tmpfs", "/var/lib/postgresql/data", "postgres:15-alpine"],
+        text=True, env={**ENV, "POSTGRES_PASSWORD": password}).strip()
+    try:
+        addr = output("docker", "port", cid, "5432/tcp")
+        for _ in range(60):
+            if subprocess.call(["docker", "exec", cid, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"],
+                               stdout=subprocess.DEVNULL) == 0:
+                break
+            time.sleep(.25)
+        else:
+            raise SystemExit("PostgreSQL startup timed out")
+        print("Dedicated PG", addr, output("docker", "exec", cid, "postgres", "--version"))
+        yield dict(LUMINA_E2E_PG_URL=f"postgresql://postgres@{addr}/postgres", PGPASSWORD=password)
+    finally:
+        output("docker", "rm", "-f", cid)
+
+
+def budget(base, unified=False):
+    output("git", "diff", "--check", base)
+    changes = output("git", "diff", "--numstat", base).splitlines()
+    added = {p: 0 if n == "-" else int(n) for n, _, p in (entry.split("\t", 2) for entry in changes)}
+    binary = {p for n, _, p in (entry.split("\t", 2) for entry in changes) if n == "-"}
+    for path in output("git", "ls-files", "--others", "--exclude-standard").splitlines():
+        added[path] = len((ROOT / path).read_bytes().splitlines())
+    generated = {"desktop/package-lock.json", "desktop/agent/bun.lock", "uv.lock"}
+    for path in added:
+        file = ROOT / path
+        if path in binary or path in generated:
+            continue
+        if file.suffix in (".jpg", ".png") and file.is_relative_to(ROOT / ".orch/runs"):
+            continue
+        if file.is_file() and (unified or path != "web/package-lock.json") and len(file.read_bytes().splitlines()) > 600:
+            raise SystemExit(f"{path} exceeds 600 lines")
+    if unified:
+        print(stamp(), "HEAD", output("git", "rev-parse", "HEAD"), "base", output("git", "rev-parse", base),
+              "changed files", len(added), "line cap 600", flush=True)
+        return
+    caps = dict(schema_upgrade=130, documents=240, links=150, library=120, usage=120)
+    previous = total = 0
+    for name, lines in added.items():
+        if name.startswith("lumina/"):
+            key = Path(name).stem
+            if key in caps and lines > caps[key]:
+                raise SystemExit(f"{name} exceeds {caps[key]} lines")
+            if key not in caps:
+                previous += lines
+            total += lines
+    if previous > 180 or total > 940:
+        raise SystemExit(f"Core budget exceeded {previous=} {total=}")
+    print(stamp(), "HEAD", output("git", "rev-parse", "HEAD"), "base", output("git", "rev-parse", base),
+          "core additions", total, "existing files", previous, flush=True)
+
+
+def unified(base):
+    global LOG
+    LOG = ROOT / ".orch/runs/run-lumina-v3-unified/logs"
+    LOG.mkdir(parents=True, exist_ok=True)
+    ENV["LUMINA_PROOF_LOGS"] = str(LOG)
+    budget(base, unified=True)
+    run("sync", "uv sync --frozen --extra pg")
+    run("ci", "npm ci --no-audit --no-fund --prefer-offline", ROOT / "web")
+    run("ruff", "uvx ruff check --select E9,F63,F7,F82,F401,F811,F841 lumina tests scripts deploy verify")
+    for name, command in (("types", "npx --no-install tsc -b --noEmit"),
+                          ("build", "npx --no-install vite build"),
+                          ("labs", "node scripts/test_labs_math.mjs"),
+                          ("coordinates", "node scripts/test_reader_coords.mjs")):
+        run(name, command, ROOT / "web")
+    python = "uv run --frozen --extra pg python "
+    run("pytest", python + "-m pytest -W error -q")
+    run("ddl", python + "deploy/verify_pg_sql.py")
+    run("sqlite-live", python + "scripts/verify_e2e_live.py")
+    with postgres() as pg:
+        run("pg-live", python + "scripts/verify_e2e_live.py", **pg)
+        for name in ("verify_saas_auth", "verify_streaming_tutor", "eval_pedagogy", "bench_search_quality"):
+            run(name, python + "scripts/" + name + ".py")
+        run("wave1", python + "scripts/verify_v3_w1.py", **pg)
+        run("wave2", python + "scripts/verify_v3_w2.py --postgres")
+        run("wave3-sqlite", python + "scripts/verify_v3_w3.py")
+        run("wave3-pg", python + "scripts/verify_v3_w3.py", **pg)
+    run("chaos", python + "scripts/bench_v3_w1_stress.py")
+    run("docker-ops", python + "scripts/verify_v3_docker_ops.py")
+    run("reader-smoke", "node scripts/e2e_v3_w2_smoke.mjs", ROOT / "web")
+    run("capture", "node scripts/e2e_v3_capture.mjs", ROOT / "web")
+    run("local-import", "node scripts/e2e_v3_local_import.mjs", ROOT / "web")
+    run("chrome", "node scripts/e2e_v3_unified.mjs", ROOT / "web")
+    run("v31", "node scripts/e2e_v31_unified.mjs", ROOT / "web")
+    budget(base, unified=True)
+    print("PASS v3-unified", stamp())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("wave", choices=["wave1", "v3-unified"])
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--backend-only", action="store_true")
+    args = parser.parse_args()
+    if args.wave == "v3-unified":
+        if args.backend_only:
+            parser.error("v3-unified requires production Chrome")
+        return unified(args.base)
+    LOG.mkdir(parents=True, exist_ok=True)
+    budget(args.base)
+    run("sync", "uv sync --frozen --extra pg")
+    if not args.backend_only:
+        for name, cmd in (("ci", "npm ci"), ("types", "npm run typecheck"), ("build", "npm run build"),
+                          ("labs", "node scripts/test_labs_math.mjs")):
+            run(name, cmd, ROOT / "web")
+    run("ruff", "uvx ruff check --select E9,F63,F7,F82,F401,F811,F841 lumina tests scripts deploy verify")
+    run("pytest", "uv run --extra pg pytest -W error -q")
+    python = "uv run --extra pg python "
+    run("ddl", python + "deploy/verify_pg_sql.py")
+    run("sqlite-live", python + "scripts/verify_e2e_live.py")
+    with postgres() as pg:
+        run("pg-live", python + "scripts/verify_e2e_live.py", **pg)
+        run("v3", python + "scripts/verify_v3_w1.py", **pg)
+    for name in ("verify_saas_auth", "verify_streaming_tutor", "eval_pedagogy",
+                 "bench_search_quality", "bench_cognitive_diff", "stress_benchmark"):
+        run(name, python + "scripts/" + name + ".py")
+    if not args.backend_only:
+        run("browser", "node scripts/e2e_browser.mjs", ROOT / "web")
+        run("audit", "uv run --with playwright==1.58.0 python scripts/verify_audit_ui.py")
+        run("web-w1", "node scripts/e2e_v3_w1.mjs", ROOT / "web")
+    print("PASS wave1", "backend-only" if args.backend_only else "integrated", stamp())
+
+
+if __name__ == "__main__":
+    main()

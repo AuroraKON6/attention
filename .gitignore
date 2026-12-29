@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# JavaScript / build output
+node_modules/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+desktop/node_modules/
+desktop/dist/
+desktop/out/
+build/
+dist/
+
+# Runtime data, local evidence and backups
+.orch/
+backup/
+backups/
+*.bak
+*.backup
+
+# Secrets and local databases
+.env
+.env.*
+!.env.example
+.auth-secret
+*.pem
+*.key
+*.gpg
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite*
+*.db
+
+# OS / editor
+.DS_Store

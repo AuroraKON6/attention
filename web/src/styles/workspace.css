@@ -1,0 +1,574 @@
+/* ---------- Workbench layout: library · reading/writing · outline ---------- */
+.workspace {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.ws-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 6px 16px;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  background: var(--fading-soft);
+}
+
+/* ---------- Split view ---------- */
+.split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.split-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Apply the new orientation at layout time, before the media query listener rerenders.
+   Dragging or a saved ratio hands control back to SplitView's inline tracks. */
+@media (min-width: 768px) and (max-width: 1280px) {
+  .ws-main[data-default-split] .split.is-both {
+    grid-template-columns: minmax(320px, 55fr) 44px minmax(320px, 45fr) !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1280px) and (orientation: portrait) {
+  .ws-main[data-default-split] .split.is-both {
+    grid-template-columns: minmax(320px, 1fr) 44px minmax(320px, 1fr) !important;
+  }
+}
+/* Give sheets a margin on both sides without shrinking the touch area of the divider. */
+.workspace .split.is-both .pdf-scroll {
+  margin-inline: 16px;
+  box-shadow: inset 1px 0 var(--line), inset -1px 0 var(--line);
+}
+.split-pane[hidden] {
+  display: none;
+}
+.split-handle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.split-handle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.split-handle span {
+  position: relative;
+  width: 5px;
+  height: 42px;
+  box-shadow: 0 0 0 3px var(--surface);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-3) 48%, var(--surface));
+  transition: background-color var(--t-fast) var(--ease), height var(--t-fast) var(--ease);
+}
+.split-handle:hover::before,
+.split-handle:focus-visible::before,
+.split-handle:active::before {
+  background: var(--accent);
+}
+.split-handle:hover span,
+.split-handle:focus-visible span,
+.split-handle:active span {
+  height: 52px;
+  background: var(--accent);
+}
+
+/* ---------- Panes ---------- */
+.note-pane,
+.source-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.pane-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.pane-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.pane-title.subtle {
+  font-weight: 500;
+}
+.pane-actions {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pane-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.pane-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+/* ---------- Breadcrumbs and save state ---------- */
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-13);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  max-width: 10em;
+}
+.crumb button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 4px;
+  border-radius: var(--r-xs);
+  color: inherit;
+}
+@media (hover: hover) {
+  .crumb button:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+}
+.crumb-current {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+  color: var(--text);
+  font-weight: 500;
+}
+.save-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.save-state + .pane-actions { margin-left: 4px; }
+.save-state.is-saved svg { color: var(--accent); }
+.pane-actions [aria-pressed=true] { background: var(--accent-softer); color: var(--accent-ink); }
+.save-state:not(:has(svg))::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+.save-state.is-dirty,
+.save-state.is-saving {
+  color: var(--text-3);
+}
+.save-state.is-offline,
+.save-state.is-conflict,
+.save-state.is-error {
+  color: var(--fading);
+}
+
+/* ---------- Note sheet ---------- */
+.note-sheet {
+  font-size: 17px;
+  max-width: calc(var(--measure) + 96px);
+  margin: 0 auto;
+  padding: clamp(40px, 6vh, 70px) 48px 40vh;
+  transition: opacity var(--t-base) var(--ease);
+}
+.note-sheet.is-loading {
+  opacity: 0.6;
+}
+.note-sheet > .banner {
+  margin-bottom: 16px;
+}
+.note-title-input {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: var(--fs-32);
+  font-weight: 650;
+  line-height: 1.36;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.note-title-input::placeholder {
+  color: var(--text-4);
+}
+.note-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
+}
+.tag-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  min-height: 26px;
+}
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 4px 0 9px;
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  color: var(--accent-ink);
+  background: var(--accent-softer);
+}
+.tag-pill button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: inherit;
+  opacity: 0.6;
+}
+.tag-pill button:hover {
+  opacity: 1;
+}
+.tag-add {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  color: var(--text-4);
+}
+@media (hover: hover) {
+  .tag-add:hover {
+    color: var(--text-2);
+    background: var(--surface-hover);
+  }
+}
+.tag-input {
+  width: 9em;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  outline: 0;
+  font-size: var(--fs-12);
+  color: var(--text);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--line-focus);
+}
+
+/* ---------- Empty state ---------- */
+.note-empty {
+  max-width: 440px;
+  margin: clamp(65px, 19vh, 220px) auto 0;
+  padding: 0 24px;
+  text-align: center;
+}
+.empty-book {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--r-xl);
+  transform: rotate(-6deg);
+}
+.note-empty h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.note-empty p {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.7;
+  color: var(--text-3);
+}
+.note-empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+/* ---------- Conflict bar and compare ---------- */
+.conflict-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), inset 3px 0 0 var(--fading);
+}
+.conflict-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  line-height: 1.6;
+}
+.conflict-text strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+.conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: var(--fs-12);
+}
+.compare-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.compare-chip.is-local,
+.compare-line.is-local {
+  background: var(--add-soft);
+}
+.compare-chip.is-server,
+.compare-line.is-server {
+  background: var(--blind-soft);
+}
+.compare-body {
+  max-height: 60dvh;
+  margin: 0;
+  overflow: auto;
+  padding: 8px 0;
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  background: var(--bg-sunken);
+}
+.compare-line {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compare-sign {
+  flex: none;
+  width: 1ch;
+  color: var(--text-4);
+  user-select: none;
+}
+
+/* ---------- Drawers (tablet and phone) ---------- */
+.drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+}
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.24);
+  animation: fade-in var(--t-base) var(--ease);
+}
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
+}
+.drawer.is-left {
+  left: 0;
+  animation: drawer-left var(--t-base) var(--ease-out);
+}
+.drawer.is-right {
+  right: 0;
+  animation: slide-in-right var(--t-base) var(--ease-out);
+}
+.drawer > .library,
+.drawer > .context-panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+}
+@keyframes drawer-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1280px) {
+  .note-sheet {
+    padding: 28px 32px 40vh;
+  }
+}
+.has-source .note-sheet {
+  padding: 32px clamp(18px, 2.45vw, 42px) 40vh;
+}
+.has-source .note-title-input {
+  font-size: clamp(23px, 1.9vw, 30px);
+}
+@media (max-width: 767px) {
+  .note-sheet,
+  .has-source .note-sheet {
+    padding: 18px 16px 40vh;
+  }
+  .note-title-input {
+    font-size: var(--fs-24);
+  }
+  .note-empty {
+    margin-top: 10vh;
+  }
+  .save-state { gap: 3px; }
+  .pane-head {
+    padding: 0 4px 0 6px;
+  }
+  .crumb {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .note-title-input {
+    min-height: 44px;
+  }
+  .pane-head {
+    min-height: 52px;
+  }
+  .split-handle span {
+    width: 6px;
+    height: 48px;
+  }
+  .crumb button { min-width: 44px; }
+  .split.is-both .crumb {
+    display: none;
+  }
+  .tag-pill,
+  .tag-add,
+  .tag-input {
+    height: 44px;
+  }
+}
+/* Keep the caret above the on-screen keyboard on tablets that resize the visual viewport. */
+@supports (height: 100dvh) {
+  .note-scroll {
+    scroll-padding-bottom: 30dvh;
+  }
+}
+
+/* Studio lives in the workbench: a right column on desktop, a drawer below it. */
+.ws-studio-slot { display: contents; }
+.ws-studio-slot.is-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  display: flex;
+  justify-content: flex-end;
+}
+.ws-studio-slot:not(.is-overlay) > .drawer-scrim { display: none; }
+.ws-studio-dock {
+  flex: none;
+  width: 388px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.ws-studio-slot.is-wide .ws-studio-dock { width: min(680px, 50vw); }
+.ws-studio-slot.is-overlay .ws-studio-dock {
+  width: min(440px, 100%);
+  height: 100%;
+  border-left: 0;
+  box-shadow: var(--shadow-lg);
+  animation: slide-in-right var(--t-base) var(--ease-out);
+}
+.studio-dock-fallback { flex: 1; }
+.ws-studio-toggle[aria-pressed='true'] { font-weight: 650; }
+@media (max-width: 767px) {
+  .ws-studio-slot.is-overlay { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .ws-studio-slot.is-overlay .ws-studio-dock { width: 100%; }
+}

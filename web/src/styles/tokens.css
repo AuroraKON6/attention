@@ -1,0 +1,141 @@
+/* Lumina design tokens. Two hand-tuned themes; every component reads only these variables. */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC', 'Noto Sans CJK SC',
+    'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC', SimSun, serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-32: 32px;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 9px;
+  --r-lg: 12px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  --dock-w: 320px;
+  --tabbar-h: 58px;
+  --topbar-h: 52px;
+  --measure: 74ch;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 360ms;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf9f5;
+  --bg-sunken: #f4f1ea;
+  --surface: #ffffff;
+  --surface-2: #f5f2eb;
+  --surface-hover: #ede8de;
+  --overlay: rgba(250, 249, 245, 0.92);
+
+  --line: rgba(61, 46, 36, 0.10);
+  --line-strong: rgba(61, 46, 36, 0.18);
+  --line-focus: rgba(201, 100, 66, 0.62);
+  --text: #26211d;
+  --text-2: #574e46;
+  --text-3: #736960;
+  --text-4: #8a8076;
+  --text-on-accent: #ffffff;
+  --accent: #c96442;
+  --accent-hover: #b35333;
+  --accent-soft: #f8e8df;
+  --accent-softer: rgba(217, 119, 87, 0.08);
+  --accent-ink: #a5492b;
+  --rest: #535c98;
+  --sun: #edbe88;
+
+  --solid: #217058;
+  --solid-soft: rgba(18, 147, 107, 0.1);
+  --fading: #95650a;
+  --fading-soft: rgba(194, 134, 15, 0.11);
+  --blind: #d24763;
+  --blind-soft: rgba(210, 71, 99, 0.09);
+  --ghost: #9aa0ab;
+
+  --add: #138a5e;
+  --add-soft: rgba(19, 138, 94, 0.06);
+
+  --shadow-xs: 0 1px 1px rgba(16, 20, 32, 0.03);
+  --shadow-sm: 0 1px 2px rgba(16, 20, 32, 0.04), 0 0 0 1px rgba(16, 20, 32, 0.035);
+  --shadow-md: 0 1px 2px rgba(16, 20, 32, 0.04), 0 6px 20px -6px rgba(16, 20, 32, 0.1);
+  --shadow-lg: 0 2px 4px rgba(16, 20, 32, 0.04), 0 18px 48px -12px rgba(16, 20, 32, 0.16);
+  --glow: none;
+
+  --stage-bg: var(--bg);
+  --player-bg: #0e1118;
+  --skeleton: linear-gradient(90deg, rgba(17, 19, 28, 0.04) 0%, rgba(17, 19, 28, 0.075) 50%, rgba(17, 19, 28, 0.04) 100%);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1917;
+  --bg-sunken: #161513;
+  --surface: #22201d;
+  --surface-2: #2b2824;
+  --surface-hover: #34302b;
+  --overlay: rgba(26, 25, 23, 0.93);
+
+  --line: rgba(245, 236, 224, 0.09);
+  --line-strong: rgba(245, 236, 224, 0.18);
+  --line-focus: rgba(224, 139, 108, 0.72);
+  --text: #f2ede6;
+  --text-2: #c9c0b6;
+  --text-3: #a39a90;
+  --text-4: #8b8278;
+  --text-on-accent: #1f140e;
+  --accent: #e08b6c;
+  --accent-hover: #eba084;
+  --accent-soft: #3b261e;
+  --accent-softer: rgba(224, 139, 108, 0.10);
+  --accent-ink: #f0a88d;
+  --rest: #b2baff;
+  --sun: #d9b37b;
+
+  --solid: #83d4b6;
+  --solid-soft: rgba(63, 212, 160, 0.12);
+  --fading: #f2b950;
+  --fading-soft: rgba(242, 185, 80, 0.12);
+  --blind: #ff7a93;
+  --blind-soft: rgba(255, 122, 147, 0.12);
+  --ghost: #5d6472;
+
+  --add: #4fd6a2;
+  --add-soft: rgba(79, 214, 162, 0.07);
+
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.45), 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --glow: none;
+
+  --stage-bg: var(--bg);
+  --player-bg: #05070b;
+  --skeleton: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.065) 50%, rgba(255, 255, 255, 0.03) 100%);
+}

@@ -1,0 +1,41 @@
+appId: study.attention.desktop
+productName: Attention
+asar: true
+electronDist: node_modules/electron/dist
+npmRebuild: false
+directories:
+  output: dist
+files:
+  - out/**/*.js
+  - package.json
+  - "!**/.env*"
+extraResources:
+  - from: ../dist/attention-backend
+    to: backend
+    filter: ["**/*", "!**/.env*"]
+  - from: ../web/dist
+    to: web
+    filter: ["**/*", "!**/.env*"]
+  - from: ../dist/attention-agent/${platform}-${arch}
+    to: agent
+    filter: ["attention-agent", "attention-agent.exe", "rg", "rg.exe", "manifest.json", "NOTICE.txt"]
+mac:
+  category: public.app-category.education
+  icon: assets/icon.icns
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+  target: [dmg, zip]
+  artifactName: "Attention-${version}-${arch}-mac.${ext}"
+dmg:
+  artifactName: "Attention-${version}-${arch}.dmg"
+  sign: false
+win:
+  icon: assets/icon.ico
+  target: [nsis, zip]
+  artifactName: "Attention-${version}-${arch}-win.${ext}"
+nsis:
+  artifactName: "Attention-Setup-${version}-${arch}.${ext}"
+  oneClick: true
+  perMachine: false
+  runAfterFinish: false

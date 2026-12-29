@@ -1,0 +1,206 @@
+/* VoicePill — dictation capsule with waveform, timer and slide-to-cancel. MIT licensed. */
+
+.voice-pill {
+  --vp-bg: linear-gradient(180deg, #302823 0%, #221c18 100%);
+  --vp-ink: #faf6ef;
+  --vp-muted: rgba(250, 246, 239, 0.7);
+  --vp-accent: #f2a584;
+  --vp-line: rgba(255, 255, 255, 0.09);
+  --vp-shadow: 0 12px 28px -12px rgba(38, 33, 29, 0.56), 0 2px 6px rgba(38, 33, 29, 0.18);
+  --voice-drag: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+[data-theme='dark'] .voice-pill {
+  --vp-bg: linear-gradient(180deg, #2f2925 0%, #24201d 100%);
+  --vp-ink: #f3ede6;
+  --vp-muted: rgba(243, 237, 230, 0.68);
+  --vp-accent: #e08b6c;
+  --vp-line: rgba(255, 255, 255, 0.08);
+  --vp-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.voice-pill__button {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+    box-shadow var(--t-base) var(--ease), transform 140ms var(--ease);
+}
+
+.voice-pill__button:hover:not(:disabled) { color: var(--accent-ink); background: var(--accent-soft); }
+.voice-pill__button:active:not(:disabled) { transform: scale(0.94); }
+.voice-pill__button:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
+.voice-pill__button:disabled { opacity: 0.5; }
+
+.voice-pill[data-recording='true'] .voice-pill__button,
+.voice-pill[data-recording='true'] .voice-pill__button:hover:not(:disabled) {
+  color: var(--text-on-accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-softer), 0 4px 12px -4px rgba(38, 33, 29, 0.35);
+}
+
+.voice-pill[data-recording='true'] .voice-pill__button:active:not(:disabled) { transform: scale(1.04); }
+
+.voice-pill[data-recording='true'] .voice-pill__button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: voice-pill-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.voice-pill__capsule {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 188px;
+  height: 38px;
+  padding: 0 9px;
+  border: 1px solid var(--vp-line);
+  border-radius: 999px;
+  background: var(--vp-bg);
+  color: var(--vp-ink);
+  box-shadow: var(--vp-shadow);
+  transform: translateY(-50%) translateX(10px) scale(0.9);
+  transform-origin: right center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease), transform 260ms var(--ease-out), visibility 0s linear 260ms;
+}
+
+.voice-pill[data-recording='true'] .voice-pill__capsule {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(var(--voice-drag, 0px)) scale(1);
+  transition: opacity 160ms var(--ease), transform 260ms var(--ease-out), left 220ms var(--ease-out), visibility 0s;
+}
+
+.voice-pill[data-armed='true'] .voice-pill__capsule {
+  background: linear-gradient(180deg, #3a2620 0%, #2a1b17 100%);
+  border-color: color-mix(in srgb, var(--vp-accent) 46%, transparent);
+}
+
+.voice-pill[data-dragging='true'] .voice-pill__capsule {
+  transition: opacity 120ms var(--ease), transform 90ms linear;
+}
+
+.voice-pill__cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  color: var(--vp-accent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.voice-pill__cancel svg { flex: none; transition: transform 160ms var(--ease); }
+.voice-pill[data-dragging='true'] .voice-pill__cancel svg { transform: translateX(-2px); }
+.voice-pill[data-armed='true'] .voice-pill__cancel svg { animation: voice-pill-nudge 0.7s ease-in-out infinite; }
+
+.voice-pill__wave {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  color: var(--vp-accent);
+}
+
+.voice-pill__time {
+  flex: none;
+  min-width: 28px;
+  color: var(--vp-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  text-align: right;
+}
+
+@keyframes voice-pill-ring {
+  0% { opacity: 0.65; transform: scale(0.94); }
+  70%, 100% { opacity: 0; transform: scale(1.22); }
+}
+
+@keyframes voice-pill-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+/* AskPanel footer: hint on the left, VoicePill + primary submit on the right. */
+
+.ask-panel .reader-tools.voice-tools {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 0;
+}
+
+.ask-panel .voice-tools__hint {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ask-panel .voice-tools__actions { flex: none; display: flex; align-items: center; gap: 8px; }
+
+.ask-panel .reader-tools .voice-tools__clear {
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--accent-softer);
+  color: var(--accent-ink);
+  font-size: 12px;
+}
+
+.ask-panel .reader-tools .voice-tools__clear:hover { background: var(--accent-soft); }
+.ask-panel .voice-tools__fallback { margin: 0; color: var(--text-2); font-size: 12px; }
+
+@media (max-width: 360px) {
+  .voice-pill__capsule { width: 152px; padding: 0 7px; gap: 5px; }
+  .voice-pill__cancel span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-pill__button,
+  .voice-pill__capsule,
+  .voice-pill__cancel svg { transition: none; }
+  .voice-pill[data-recording='true'] .voice-pill__button::after,
+  .voice-pill[data-armed='true'] .voice-pill__cancel svg { animation: none; }
+}

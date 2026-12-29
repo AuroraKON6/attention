@@ -1,0 +1,89 @@
+# Optional single-host staging stack. Keep app and signaling on loopback
+# until real authentication and a TLS ingress are in place (design §1).
+name: lumina-study
+services:
+  lumina-app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${LUMINA_HTTP_PORT:-8000}:8000"
+    volumes:
+      - app-data:/data
+    environment:
+      # SQLite by default. Set the URL after migration and readback checks.
+      LUMINA_DB: /data/lumina.sqlite3
+      LUMINA_LIBRARY_DIR: /data/library
+      LUMINA_GRAPH_CACHE_DB: /data/r3-cache.sqlite3
+      LUMINA_JWT_SECRET:
+      LUMINA_DATABASE_URL: "${LUMINA_DATABASE_URL:-}"
+      OPENAI_EMBEDDING_MODEL: "${OPENAI_EMBEDDING_MODEL:-}"
+      LUMINA_BILIBILI_PUBLIC_META: "${LUMINA_BILIBILI_PUBLIC_META:-0}"
+      LIVEKIT_URL: "${LIVEKIT_URL:-ws://127.0.0.1:7880}"
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?set a random LiveKit key}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?set a random secret of at least 32 characters}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+      LUMINA_SUBTITLE_ENDPOINT: "${LUMINA_SUBTITLE_ENDPOINT:-}"
+
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lumina
+      POSTGRES_USER: lumina_owner
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set a random PostgreSQL password}"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C --lc-ctype=C.utf8 --auth-host=scram-sha-256"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres_init.sql:/docker-entrypoint-initdb.d/10-lumina.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB &&
+          psql -U $$POSTGRES_USER -d $$POSTGRES_DB -Atqc
+          "SELECT count(*) FROM pg_indexes WHERE schemaname='public'
+          AND indexname IN ('nodes_embedding_hnsw','nodes_body_trgm')" | grep -qx 2
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  livekit-server:
+    image: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?set LiveKit key}: ${LIVEKIT_API_SECRET:?set LiveKit secret}"
+      LIVEKIT_CONFIG: |
+        port: 7880
+        bind_addresses: ["0.0.0.0"]
+        rtc:
+          node_ip: "${LIVEKIT_NODE_IP:-127.0.0.1}"
+          use_external_ip: false
+          tcp_port: 7881
+          udp_port: 7882
+    ports:
+      - "127.0.0.1:7880:7880/tcp"
+      - "${LIVEKIT_MEDIA_BIND:-127.0.0.1}:7881:7881/tcp"
+      - "${LIVEKIT_MEDIA_BIND:-127.0.0.1}:7882:7882/udp"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+volumes:
+  app-data:
+  pg-data:

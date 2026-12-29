@@ -1,0 +1,238 @@
+name: Release Attention Desktop
+on:
+  push:
+    tags: ["v*", "!*-clean.*"]
+  workflow_dispatch:
+    inputs:
+      min_version:
+        description: 'Minimum supported version (SemVer); older clients must update'
+        required: false
+        type: string
+      mandatory:
+        description: 'Force update gate for older clients'
+        required: false
+        default: false
+        type: boolean
+      mandatory_reason:
+        description: 'Reason shown in the force update gate'
+        required: false
+        type: string
+env:
+  # Builds run in this source repository; installers and latest.json publish to RELEASE_REPO.
+  RELEASE_REPO: AuroraKON6/attention-releases
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'AuroraKON6/attention' && !contains(github.ref, '-clean.') && ((github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      draft_tag: ${{ steps.staging.outputs.draft_tag }}
+      version: ${{ steps.staging.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify commit is on origin/main
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - id: staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('desktop/package.json'))['version'])")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag must match desktop/package.json"
+            exit 1
+          fi
+          draft_tag="ci-build-${GITHUB_RUN_ID}"
+          gh release create "$draft_tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "CI staging v$version (run $GITHUB_RUN_ID)" --notes "CI staging bundle for v$version"
+          echo "draft_tag=$draft_tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    if: github.repository == 'AuroraKON6/attention' && !contains(github.ref, '-clean.') && ((github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify commit is on origin/main
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Verify release version
+        shell: bash
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag must match desktop/package.json"
+            exit 1
+          fi
+      - if: runner.os == 'macOS'
+        run: bash desktop/scripts/build_mac.sh
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./desktop/scripts/build_windows.ps1
+      - name: Upload installers to staging draft release
+        shell: bash
+        env:
+          DRAFT_TAG: ${{ needs.prepare.outputs.draft_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(desktop/dist/Attention-*.dmg desktop/dist/Attention-*.zip desktop/dist/Attention-*.exe)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No desktop installers found"
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            if gh release upload "$DRAFT_TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: [prepare, build]
+    if: github.repository == 'AuroraKON6/attention' && !contains(github.ref, '-clean.') && ((github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify commit is on origin/main
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Download installers from staging draft release
+        env:
+          DRAFT_TAG: ${{ needs.prepare.outputs.draft_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          for attempt in 1 2 3; do
+            if gh release download "$DRAFT_TAG" --repo "$GITHUB_REPOSITORY" --dir release --pattern "Attention-*" --clobber; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
+      - name: Publish signed update manifest
+        env:
+          INPUT_MIN_VERSION: ${{ inputs.min_version }}
+          INPUT_MANDATORY: ${{ inputs.mandatory }}
+          INPUT_MANDATORY_REASON: ${{ inputs.mandatory_reason }}
+          ATTENTION_RELEASE_SIGNING_KEY_PEM: ${{ secrets.ATTENTION_RELEASE_SIGNING_KEY_PEM }}
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          publish_args=(--version "$version" --dist release --updates-dir updates)
+          if [ -n "$INPUT_MIN_VERSION" ]; then publish_args+=(--min-version "$INPUT_MIN_VERSION"); fi
+          if [ "$INPUT_MANDATORY" = "true" ]; then publish_args+=(--mandatory); fi
+          if [ -n "$INPUT_MANDATORY_REASON" ]; then publish_args+=(--mandatory-reason "$INPUT_MANDATORY_REASON"); fi
+          publish_args+=(--require-signature)
+          python3 scripts/publish_release.py "${publish_args[@]}"
+      - name: Merge both architectures and verify all four deliverables
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          def sha256(path):
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(1 << 20), b''):
+                      digest.update(chunk)
+              return digest.hexdigest()
+          release_repo = os.environ['RELEASE_REPO']
+          assert re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', release_repo), release_repo
+          manifest = json.loads(Path('updates/latest.json').read_text())
+          v = manifest['version']
+          names = {'darwin-arm64': f'Attention-{v}-arm64-mac.zip',
+                   'win32-x64': f'Attention-Setup-{v}-x64.exe',
+                   'win32-x64-zip': f'Attention-{v}-x64-win.zip'}
+          expected = {f'Attention-{v}-arm64.dmg', *names.values()}
+          assert set(manifest['platforms']) == set(names)
+          for name in sorted(expected):
+              path = Path('release') / name
+              assert path.is_file() and path.stat().st_size > 0, f'missing release artifact: {name}'
+          actual = {p.name for p in Path('release').iterdir() if p.name.startswith('Attention-')}
+          assert actual == expected, f'unexpected release artifacts: {sorted(actual ^ expected)}'
+          base = f'https://github.com/{release_repo}/releases/download/v{v}'
+          for key, name in names.items():
+              pack = manifest['platforms'][key]
+              assert sha256(Path('release') / name) == pack['sha256'], name
+              pack['url'] = f'{base}/{name}'
+          Path('release/latest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          PY
+          python3 scripts/check_release_budget.py --dist release --version "$version"
+      - name: Re-sign final manifest and checksum release
+        env:
+          ATTENTION_RELEASE_SIGNING_KEY_PEM: ${{ secrets.ATTENTION_RELEASE_SIGNING_KEY_PEM }}
+        run: |
+          python3 scripts/publish_release.py --sign-file release/latest.json --require-signature
+          (cd release && sha256sum Attention-* > SHA256SUMS)
+          ls -l release
+      - name: Upload release metadata to staging draft release
+        env:
+          DRAFT_TAG: ${{ needs.prepare.outputs.draft_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          meta=(release/latest.json release/latest.json.sig release/SHA256SUMS)
+          for attempt in 1 2 3; do
+            if gh release upload "$DRAFT_TAG" "${meta[@]}" --repo "$GITHUB_REPOSITORY" --clobber; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
+      - name: Publish release to public repository
+        env:
+          DRAFT_TAG: ${{ needs.prepare.outputs.draft_tag }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "RELEASES_TOKEN secret is not configured."
+            echo "Skipping automatic publish to ${RELEASE_REPO}; the draft release \"$DRAFT_TAG\" holds the verified release metadata and installers for manual upload."
+            exit 0
+          fi
+          if gh release view "$TAG" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists in $RELEASE_REPO; leaving it unchanged."
+            exit 0
+          fi
+          gh release create "$TAG" release/* --repo "$RELEASE_REPO" --title "Attention $TAG" --generate-notes

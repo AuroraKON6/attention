@@ -1,0 +1,156 @@
+/* Both temporary and saved marginalia follow the width and rhythm of the note. */
+.note-editor-host .cm-icap-term {
+  text-decoration: underline 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: .25em;
+}
+.icap,
+.note-editor-host .cm-callout {
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 43%, transparent);
+  padding-inline-start: clamp(12px, 1em, 18px);
+  font-size: .94em;
+  line-height: 1.75;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.icap {
+  /* CM measures block widgets by their border box. Keep every vertical gap inside it.
+     inline-size containment stops a nowrap title from stretching the note column. */
+  position: relative;
+  padding-block: 1em .25em;
+  border-inline-start-color: transparent;
+  white-space: normal;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  contain: inline-size;
+  cursor: auto;
+  letter-spacing: .01em;
+}
+.icap::before {
+  content: '';
+  position: absolute;
+  inset-block: 1em .25em;
+  inset-inline-start: -2px;
+  width: 2px;
+  background: color-mix(in srgb, var(--accent) 43%, transparent);
+}
+.icap-title,
+.note-editor-host .cm-callout-gloss,
+.note-editor-host .cm-callout-feedback {
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: var(--fs-13);
+  line-height: 1.65;
+  letter-spacing: .035em;
+}
+.note-editor-host .cm-callout-gloss,
+.note-editor-host .cm-callout-feedback { padding-bottom: .35em; padding-inline-start: 16px; }
+.cm-callout-gloss::before { content: '解释 · '; }
+.cm-callout-feedback::before { content: '复述 · '; }
+.icap-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.icap-title {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.icap-titlebar .icap-pulse { flex: none; }
+.icap-pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0 2px 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .icap { animation: icap-in .18s ease-out; }
+  .icap-pulse { animation: icap-pulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes icap-in { from { opacity: .35; transform: translateY(-3px); } }
+@keyframes icap-pulse { to { opacity: .25; } }
+.icap .icap-layer { margin: .42em 0 0; white-space: pre-wrap; min-width: 0; max-width: 100%; }
+.icap .icap-layer + .icap-layer { margin-top: .65em; }
+.icap-label {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--accent-ink);
+  margin-right: .8em;
+}
+.icap-actions, .icap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+}
+.icap-actions { margin: .55em 0 0 -7px; }
+.icap button {
+  color: var(--text-3);
+  font: 500 var(--fs-13)/1.4 var(--font-sans);
+  min-height: 34px;
+  padding: 4px 7px;
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+.icap button:hover:not(:disabled), .icap button:focus-visible {
+  background: var(--accent-softer);
+  color: var(--accent-ink);
+}
+.icap button:disabled { cursor: default; opacity: .62; }
+.icap .icap-primary {
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent-softer);
+}
+.icap .icap-speech { position: relative; margin-inline-start: 6px; }
+.icap-speech::before {
+  content: '';
+  position: absolute;
+  inset: 30% auto 30% -6px;
+  border-left: 1px solid var(--line-strong);
+}
+.icap .icap-error { font-size: var(--fs-14); color: var(--fading); }
+.cm-line.cm-recall-veiled,
+.is-recall-veiled :is(.cm-math-block, .icap-gloss) {
+  filter: blur(6px);
+  opacity: .35;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+.icap .icap-draft {
+  display: block;
+  width: 100%;
+  margin-top: .55em;
+  resize: vertical;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  padding: .65em .85em;
+  font: inherit;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.icap .icap-draft:focus { outline: 1px solid var(--line-focus); outline-offset: 0; }
+.icap-feedback:not(:empty) { margin-top: .8em; }
+.icap-follow { margin: .35em 0 0; color: var(--accent-ink); }
+.icap-verdict { font-size: var(--fs-14); font-weight: 600; margin-right: .8em; }
+.icap-verdict.holds { color: var(--solid); }
+.icap-verdict.partly { color: var(--fading); }
+.icap-verdict.reconsider { color: var(--rest); }
+@media (pointer: coarse), (max-width: 1050px) {
+  .icap button { min-height: 44px; min-width: 44px; }
+  .icap .icap-draft { font-size: 16px; }
+}

@@ -1,0 +1,39 @@
+{
+	# Both access and upstream error logs use the default logger. Drop all
+	# queries (including repeated ?token=), Referer and credential headers.
+	log {
+		format filter {
+			wrap json
+			request>uri regexp "[?].*$" ""
+			request>headers delete
+			resp_headers delete
+		}
+	}
+}
+
+https://{$LUMINA_HOST:study.example.com} {
+	log
+
+	# Mount only the release's public notification script here, never /data.
+	handle /sw.js {
+		root * /srv/lumina
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	@ws {
+		path /ws/*
+		header Upgrade websocket
+	}
+	handle @ws {
+		# Preserve path and query for the JWT gate. Caddy handles the upgrade.
+		reverse_proxy {$LUMINA_UPSTREAM:127.0.0.1:8000}
+	}
+	handle {
+		# An ordinary HTTP request must not send a WS ticket to Uvicorn's log.
+		@ticket query token=*
+		header @ticket Cache-Control "private, no-store"
+		respond @ticket 401
+		reverse_proxy {$LUMINA_UPSTREAM:127.0.0.1:8000}
+	}
+}

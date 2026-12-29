@@ -1,0 +1,10 @@
+{
+  "baseline_version": "1.3.0",
+  "note": "Measured v1.3.0 installer bytes. Mac DMG / Mac ZIP / Win NSIS cap at min(200 MiB, baseline + 5 MiB); the Win portable ZIP already exceeds 200 MiB at baseline so its hard cap is baseline + 5 MiB (243904324 bytes) and it is a pending shrink target.",
+  "artifacts": {
+    "Attention-1.3.0-arm64.dmg": 185350459,
+    "Attention-1.3.0-arm64-mac.zip": 180367513,
+    "Attention-Setup-1.3.0-x64.exe": 186884121,
+    "Attention-1.3.0-x64-win.zip": 238661444
+  }
+}

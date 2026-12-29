@@ -1,0 +1,151 @@
+.index-ai {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--r-xl);
+  background: linear-gradient(120deg, var(--accent-softer), transparent 60%), var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.index-ai header,
+.index-ai footer,
+.index-ai h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.index-ai header,
+.index-ai footer {
+  justify-content: space-between;
+}
+.index-ai h2 {
+  font-size: var(--fs-15);
+  font-weight: 600;
+  color: var(--text);
+}
+.index-ai h2 svg { color: var(--accent); }
+.index-ai-model {
+  font-size: var(--fs-12);
+  color: var(--accent-ink);
+  overflow-wrap: anywhere;
+}
+.index-ai header { justify-content: flex-start; gap: 8px 12px; }
+.index-ai .lattice-loader { color: var(--accent-ink); margin-left: auto; }
+.index-ai footer .btn { margin-left: auto; min-height: 44px; }
+.index-ai [role="alert"] { color: var(--blind); }
+.index-ai-wait {
+  display: grid;
+  gap: 12px;
+  padding: 0 0 6px;
+}
+.index-ai-text {
+  font-size: var(--fs-14);
+  color: var(--text);
+  line-height: 1.75;
+  min-width: 0;
+  max-width: 100%;
+}
+.rich-md { display: grid; gap: 8px; min-width: 0; line-height: 1.7; white-space: normal; }
+.rich-md h3, .rich-md h4 { margin: 0; color: var(--text); font-weight: 650; }
+.rich-md h3 { font-size: 1.06em; }
+.rich-md h4 { font-size: 1em; }
+.rich-md p, .rich-md li, .rich-md blockquote { margin: 0; }
+.rich-md ul, .rich-md ol { margin: 0; padding-left: 1.25em; display: grid; gap: 4px; }
+.rich-md li > :is(ul, ol) { margin-top: 4px; }
+.rich-md blockquote { padding-left: 10px; border-left: 2px solid var(--line); color: var(--text-2); }
+.rich-md-hr { height: 0; margin: 2px 0; border: 0; border-top: 1px solid var(--line); }
+.rich-md-pre {
+  margin: 0; padding: 8px 10px; overflow: auto; border-radius: 8px;
+  background: var(--surface-2); color: var(--text); font-size: 0.92em; line-height: 1.55;
+}
+.rich-md-pre code { font-family: var(--font-mono); white-space: pre; }
+.rich-md-line { white-space: pre-wrap; }
+.index-ai-ref {
+  padding: 0 6px;
+  margin: 0 2px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.8;
+  vertical-align: 1px;
+}
+.index-ai-ref:hover,
+.index-ai-ref:focus-visible {
+  color: var(--text-on-accent);
+  background: var(--accent-hover);
+}
+.index-ai-sources {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  min-width: 0;
+}
+.index-ai-sources summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+}
+.index-ai-sources button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 2px;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: var(--r-md);
+  text-align: left;
+  color: inherit;
+}
+.index-ai-sources button:hover { background: var(--surface-hover); }
+.index-ai-sources strong { color: var(--text); }
+.index-ai-sources span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.index-ai :is(button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .index-ai { padding: 14px; gap: 12px; }
+  .index-ai h2 { font-size: var(--fs-14); }
+  .index-ai footer { font-size: var(--fs-12); }
+}
+@media (pointer: coarse) {
+  .index-ai button, .index-ai summary { min-height: 44px; min-width: 44px; }
+  .index-ai summary { line-height: 44px; }
+}
+
+/* V14-20 evidence coverage banner + per-sentence support. */
+.index-ai-coverage {
+  margin: 0 0 10px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+.index-ai-support { margin-top: 10px; font-size: var(--fs-12); }
+.index-ai-support summary { cursor: pointer; color: var(--text-2); }
+.index-ai-support ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.index-ai-support li { display: flex; gap: 8px; align-items: baseline; color: var(--text-2); }
+.index-ai-support-badge {
+  flex: none;
+  font-size: var(--fs-11);
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--solid, #2e7d32) 16%, transparent);
+  color: var(--text);
+}
+.index-ai-support li.is-verify .index-ai-support-badge {
+  background: color-mix(in srgb, var(--blind, #c62828) 18%, transparent);
+}

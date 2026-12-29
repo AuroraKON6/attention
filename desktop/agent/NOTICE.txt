@@ -1,0 +1,11 @@
+Attention Agent (attention-agent) 1.1.0
+Original implementation, Copyright (c) 2026 Attention Contributors, licensed under the MIT License.
+Provides the Read, Glob and Grep tools over authorized Attention content roots.
+
+Bundled third-party runtime dependencies (each licensed under the MIT License):
+- @anthropic-ai/sdk 0.80.0
+- picomatch 4.0.4
+- zod 4.3.6
+- @vscode/ripgrep 1.18.0 (bundled ripgrep binary is MIT / Unlicense)
+
+See LICENSE and THIRD_PARTY_NOTICES.md in the repository root for full terms.

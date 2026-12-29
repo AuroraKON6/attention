@@ -1,0 +1,5 @@
+desktop/agent/overlay/** text eol=lf
+desktop/agent/tests/** text eol=lf
+desktop/agent/upstream.json text eol=lf
+desktop/agent/package.json text eol=lf
+desktop/agent/bun.lock text eol=lf

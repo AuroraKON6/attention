@@ -1,0 +1,39 @@
+/* Native Electron window chrome: drag regions and traffic-light / caption safe areas. */
+html[data-platform='darwin'] .topbar { padding-left: 88px; }
+html[data-platform='win32'] .topbar { padding-right: 152px; }
+html[data-platform='darwin'] .topbar,
+html[data-platform='win32'] .topbar,
+html[data-platform] .sc-sidebar-top,
+html[data-platform] .sc-content-head,
+html[data-platform] .sc-mobile-bar,
+html[data-platform] .auth-brand-top,
+html[data-platform] .auth-form-top {
+  -webkit-app-region: drag;
+}
+html[data-platform] .topbar :is(button, a, input, select, textarea),
+html[data-platform] .sc-sidebar-top :is(button, a, input, select, textarea),
+html[data-platform] .sc-mobile-bar :is(button, a, input, select, textarea),
+html[data-platform] .auth-gate :is(button, a, input, select, textarea, video),
+html[data-platform] .sc-content :is(button, a, input, select, textarea) {
+  -webkit-app-region: no-drag;
+}
+html[data-platform] .auth-gate { -webkit-app-region: drag; }
+html[data-platform] .auth-gate :is(.auth-form-shell, .auth-tabs, .auth-brand-main, .auth-brand-foot) {
+  -webkit-app-region: no-drag;
+}
+html[data-platform='darwin'] .sc-sidebar-top { padding-top: 46px; }
+html[data-platform='darwin'] .auth-brand-top { margin-top: 22px; }
+html[data-platform='win32'] .sc-content { padding-top: 56px; }
+html[data-platform='win32'] .auth-form-top { min-height: 44px; padding-right: 148px; }
+@media (max-width: 767px) {
+  html[data-platform='win32'] .topbar { padding-right: 152px; }
+  html[data-platform='darwin'] .topbar { padding-left: 88px; }
+  html[data-platform='win32'] .page-head { padding-right: 152px; }
+  html[data-platform='darwin'] .page-head { padding-left: 88px; }
+  html[data-platform='win32'] .sc-mobile-bar { padding-right: 152px; }
+  html[data-platform='darwin'] .sc-mobile-bar { padding-left: 88px; }
+  html[data-platform] .page-head,
+  html[data-platform] .pane-head { -webkit-app-region: drag; }
+  html[data-platform] .page-head :is(button, a, input, select, textarea),
+  html[data-platform] .pane-head :is(button, a, input, select, textarea) { -webkit-app-region: no-drag; }
+}

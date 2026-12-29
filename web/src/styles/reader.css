@@ -1,0 +1,234 @@
+/* Keep the workbench's reading and writing surfaces independent. */
+.reader { position: relative; isolation: isolate; }
+.reader-import { border: 0; margin: 0; padding: 0; min-width: 0; }
+.reader-import input[type=file] { max-width: 100%; }
+.reader-import .seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }
+.reader .pane-head { z-index: 4; }
+.reader .menu { max-height: 65dvh; overflow-y: auto; }
+.reader-tools, .video-position {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 10px;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+.reader > .reader-tools { justify-content: space-between; }
+.reader-tools button, .reader-tools a, .video-position a, .upload-clip, .reader-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 5px;
+}
+.reader a, .upload-clip, .reader-jump { cursor: pointer; color: var(--accent-ink); }
+.reader .btn { --h: 44px; }
+.reader .reader-tools .btn:not(.btn-icon) { padding: 0 10px; }
+.reader-hint { color: var(--text-2); font-size: var(--fs-12); padding: 4px 12px; }
+.reader-footer, .reader-selection {
+  border-top: 1px solid var(--line);
+  padding: 4px 10px max(4px, env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+.reader-selection { z-index: 3; max-height: 50%; overflow-y: auto; flex: none; }
+.reader-selection .reader-tools { padding: 0; justify-content: space-between; gap: 4px; }
+.reader-selection p { padding: 6px; font-size: var(--fs-13); color: var(--text-2); }
+.reader-selection p[role=status] { color: var(--accent-ink); }
+.reader-selection .excerpt-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader-selection img {
+  display: block;
+  max-width: 100%;
+  max-height: 19dvh;
+  margin: 6px auto;
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-sm);
+}
+.reader-pending { flex-wrap: wrap; }
+.reader .preflight { max-height: 40%; overflow: auto; flex-shrink: 0; }
+.reader-legacy { max-height: 45%; padding: 12px; border-top: 1px solid var(--line); }
+.reader-article {
+  margin: 0 auto;
+  max-width: 40em;
+  padding: 16px clamp(18px, 5%, 45px) 35vh;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.95;
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+}
+.reader-article h1 { font-size: 1.65em; line-height: 1.4; margin-bottom: 1.2em; }
+.reader-article h2 { font-size: 1.2em; line-height: 1.6; margin-top: 1.8em; }
+.reader-article [data-block] { white-space: pre-wrap; margin-bottom: 1.1em; }
+.reader-article [data-kind=list] { display: list-item; margin-left: 1.3em; }
+.reader-article pre {
+  font: .86em/1.7 var(--font-mono);
+  letter-spacing: normal;
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  padding: 1em;
+}
+.reader-article .article-window { position: relative; }
+.article-page-loading { padding: 24px 0; text-align: center; font: 13px/1.5 var(--font-sans); letter-spacing: normal; color: var(--text-2); }
+.reader-article mark, .cue-text[data-mark=true] { background: color-mix(in srgb, #ffca3a 32%, transparent); color: inherit; }
+.reader-article [data-target] { box-shadow: -4px 0 0 var(--accent); padding-left: 8px; }
+.reader-article mark.is-target { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.reader-article ::selection, .cue-text::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* The scaled canvas and selectable text share an unrounded page viewport. */
+.pdf-scroll {
+  position: relative;
+  background: var(--bg-sunken);
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+.page-number { width: 52px; min-height: 44px; text-align: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
+.pdf-page { position: absolute; inset: 0; background: #fff; box-shadow: var(--shadow-sm); overflow: clip; }
+.pdf-page[aria-busy=true]::after { content: '渲染中…'; position: absolute; inset: 20px; color: #6c737d; pointer-events: none; }
+.pdf-layers { position: relative; transform-origin: top left; }
+.pdf-page canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.pdf-error { position: absolute; inset: 0; color: #233d76; }
+.pdf-mark { position: absolute; pointer-events: none; background: #ffcd3477; mix-blend-mode: multiply; }
+.pdf-mark.is-target { outline: 2px solid #3765f3; background: #517cff52; }
+.pdf-box { position: absolute; inset: 0; user-select: none; cursor: crosshair; touch-action: pinch-zoom; }
+.pdf-box span { position: absolute; pointer-events: none; border: 2px dashed var(--accent); background: rgba(201, 100, 66, 0.08); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 10px rgba(0, 0, 0, 0.08); border-radius: 2px; }
+.pdf-page .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  text-align: initial;
+  transform-origin: 0 0;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  forced-color-adjust: none;
+  --scale-round-x: .01px;
+  --scale-round-y: .01px;
+  --min-font-size: 1;
+}
+.textLayer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.textLayer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.textLayer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.pdf-page .textLayer :is(span, br) {
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  color: transparent;
+  transform-origin: 0 0;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.textLayer ::selection { background: #517cff52; color: transparent; }
+.textLayer br::selection { background: transparent; }
+
+/* Source links are inert outside the authenticated editor widget. */
+.cm-content button:is(.citation-card, .citation-thumb) {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 5px 10px;
+  margin: 5px 0;
+  background: var(--accent-softer);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--accent-ink);
+  font: 500 13px/1.45 var(--font-sans);
+  white-space: nowrap;
+}
+.cm-content .citation-card strong { max-width: 18em; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.cm-content .citation-thumb img { max-height: 115px; max-width: 100%; object-fit: contain; border-radius: 4px; }
+.cm-content button[data-annotation]:hover { background: var(--accent-soft); }
+
+.reader-video { padding: 8px 4px 18px; container-type: inline-size; }
+.reader-video .player { margin: 0 6px; }
+.reader-video .reader-tools .input { height: 44px; flex: 1; min-width: 88px; width: 0; }
+.video-position a { margin-left: auto; }
+.video-position strong { color: var(--text); }
+.upload-clip:focus-within { outline: 2px solid var(--accent); }
+.reader-timeline { border-top: 1px solid var(--line); margin-top: 8px; }
+.reader-jump { text-align: left; margin: 0 10px; font-size: var(--fs-13); }
+.cue-list {
+  overflow: auto;
+  position: relative;
+  max-height: 52dvh;
+  padding: 0 6px;
+  scroll-padding: 12px;
+}
+.cue-list > p { text-align: center; color: var(--text-2); padding: 24px 10px; }
+.cue { display: grid; grid-template-columns: auto 1fr 44px; align-items: baseline; gap: 8px; padding: 6px; border-radius: 8px; }
+.cue button { min-height: 44px; font-size: var(--fs-12); color: var(--accent-ink); }
+.cue button small { display: block; color: var(--text-2); }
+.cue-text { white-space: pre-wrap; line-height: 1.8; overflow-wrap: anywhere; cursor: text; user-select: text; }
+.cue.is-current { background: var(--accent-soft); }
+.ask-panel {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: max(15px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  height: 100dvh;
+  width: min(380px, 100vw);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  border-left: 1px solid var(--line);
+  overflow: auto;
+}
+.ask-panel > * { flex-shrink: 0; }
+.ask-panel header { display: flex; align-items: center; justify-content: space-between; }
+.ask-panel h2 { font-size: var(--fs-17); }
+.ask-panel blockquote, .ask-reply {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  padding: 12px;
+  margin: 0;
+  border-radius: 10px;
+}
+.ask-panel blockquote { background: var(--bg-sunken); color: var(--text-2); max-height: 22dvh; overflow: auto; }
+.ask-panel .reader-tools { padding: 0; justify-content: space-between; }
+.ask-panel small { display: block; font-size: 12px; color: var(--text-2); }
+.ask-panel [role=alert] { color: var(--blind); }
+.ask-panel button, .ask-panel select { min-height: 44px; min-width: 44px; }
+.ask-panel .btn { --h: 44px; }
+.ask-reply { background: var(--accent-softer); }
+.ask-reply small { margin-top: 8px; }
+@media (max-width: 1280px) {
+  .workspace button, .drawer button, .reader-import button, .rail button, .dialog button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .workspace .btn-icon, .drawer .btn-icon { width: 44px; }
+  .workspace .seg-item, .reader-import .seg-item { padding: 0 7px; }
+  .workspace .pane-head { gap: 4px; }
+  .workspace .pane-actions { gap: 2px; }
+  .workspace .tag-pill { height: 44px; }
+  .workspace.has-source .note-sheet { padding-inline: 16px; }
+  .workspace .split-handle { touch-action: pan-y pinch-zoom; }
+  .reader-tools { gap: 3px; padding-inline: 6px; }
+  .reader .reader-tools .btn:not(.btn-icon) { padding: 0 7px; }
+  .reader .reader-tools .btn-icon { width: 44px; }
+  .reader-selection { padding-inline: 5px; }
+  .reader .pane-title { flex: 1; }
+}
+@media (max-width: 767px) {
+  .reader-import .seg-item { padding: 0 5px; gap: 2px; }
+  .reader-import .seg-item svg { display: none; }
+  .reader-selection .reader-tools { padding: 0; }
+  .ask-panel { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+}

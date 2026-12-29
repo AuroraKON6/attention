@@ -1,0 +1,27 @@
+{
+  "name": "attention",
+  "productName": "Attention",
+  "description": "Attention 学习工作台",
+  "author": "Attention",
+  "version": "1.4.2",
+  "private": true,
+  "main": "out/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:agent": "node scripts/test_agent.mjs",
+    "start": "npm run build && electron ."
+  },
+  "dependencies": {
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^24",
+    "@types/yauzl": "^2.10.3",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0",
+    "typescript": "~5.9.3",
+    "yazl": "^3.3.1"
+  }
+}

@@ -1,0 +1,93 @@
+/* v1.3.0 offline mode entry, persistent status strip and AI entry notice. */
+.offline-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+.offline-entry-copy { display: flex; flex-direction: column; gap: 3px; flex: 1 1 220px; font-size: var(--fs-13); color: var(--text-2); }
+.offline-entry-copy strong { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.offline-entry-btn, .offline-banner-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.offline-entry-btn:disabled, .offline-banner-retry:disabled { opacity: .62; cursor: progress; }
+.offline-entry-error { flex-basis: 100%; margin: 0; color: var(--blind); font-size: var(--fs-12); }
+.offline-banner {
+  position: fixed;
+  z-index: 95;
+  top: 10px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  max-width: min(92vw, 760px);
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: var(--fs-13);
+}
+.offline-banner-text { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.offline-banner-note { color: var(--text-2); }
+.offline-banner-retry { min-height: 34px; padding: 0 12px; }
+.offline-banner-retry .is-spinning { animation: offline-spin 1s linear infinite; }
+@keyframes offline-spin { to { transform: rotate(360deg); } }
+/* Data management groups on the settings page. */
+.data-management { display: flex; flex-direction: column; gap: 16px; }
+.dm-group { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--surface); }
+.dm-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; }
+.dm-group-head h3 { margin: 0; font-size: var(--fs-15); }
+.dm-group-head small { color: var(--text-2); font-size: var(--fs-12); }
+.dm-note { margin: 0 0 10px; color: var(--text-2); font-size: var(--fs-13); line-height: 1.6; }
+.dm-error { margin: 8px 0 0; color: var(--blind); font-size: var(--fs-13); }
+.dm-ok { margin: 8px 0 0; color: var(--accent-ink); font-size: var(--fs-13); }
+.dm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.dm-file { max-width: 100%; font-size: var(--fs-12); }
+.dm-checksum { font-family: var(--font-mono); font-size: var(--fs-12); word-break: break-all; color: var(--text-2); }
+.dm-summary { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-sunken); font-size: var(--fs-13); line-height: 1.7; }
+.dm-table { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-2); }
+.dm-entries { margin: 8px 0 0; padding: 8px 10px; max-height: 190px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-sunken); font-size: var(--fs-12); line-height: 1.7; }
+.dm-entry-create { color: var(--accent-ink); }
+.dm-entry-skip { color: var(--text-2); }
+.dm-entry-conflict { color: var(--blind); }
+.dm-confirm-backdrop { position: fixed; inset: 0; z-index: 98; display: flex; align-items: center; justify-content: center; background: rgba(12, 12, 11, .52); padding: 20px; }
+.dm-confirm { width: min(480px, 100%); padding: 18px 20px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
+.dm-confirm h4 { margin: 0 0 8px; }
+.dm-confirm p { margin: 0 0 14px; color: var(--text-2); line-height: 1.7; white-space: pre-line; }
+.dm-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* Compact local data & backup card at the top of DataManagementSection. */
+.dm-local { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.dm-mode-badge {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-12); font-weight: 600; white-space: nowrap;
+}
+.dm-path {
+  flex: 1 1 220px; min-width: 0; max-width: 100%; padding: 6px 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg-sunken); color: var(--text-2);
+  font-family: var(--font-mono); font-size: var(--fs-12); line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; unicode-bidi: plaintext;
+}
+.dm-local-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.dm-local-hint { flex: 1 1 100%; margin: 0; color: var(--text-2); font-size: var(--fs-13); line-height: 1.6; }
+.sc-local-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent-ink); font-size: var(--fs-13); font-weight: 550; }
+.sc-local-link:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,120 @@
+/* V14-29 account-free guest practice. Lazy-loaded; never part of the cold entry CSS. */
+.guest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(6px);
+}
+.guest-sheet {
+  width: min(720px, 100%);
+  max-height: min(84vh, 860px);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px 24px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+.guest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guest-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  color: var(--text);
+}
+.guest-note {
+  margin: 8px 0 18px;
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+.guest-samples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.guest-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease);
+}
+.guest-sample:hover { border-color: var(--accent); }
+.guest-sample strong { font-size: var(--fs-13); color: var(--text); }
+.guest-sample span { font-size: var(--fs-12); color: var(--text-3); }
+.guest-paste { display: flex; flex-direction: column; gap: 8px; }
+.guest-paste > span { font-size: var(--fs-12); color: var(--text-2); }
+.guest-choose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.guest-count { font-size: var(--fs-12); color: var(--text-3); font-family: var(--font-mono); }
+.guest-hint { margin-top: 8px; font-size: var(--fs-12); color: var(--text-3); }
+.guest-practice-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.guest-source { font-size: var(--fs-12); color: var(--text-3); flex: 1; }
+.guest-actions { display: flex; gap: 8px; }
+.guest-original {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.guest-original-label { font-size: var(--fs-11); color: var(--text-3); }
+.guest-fulltext { margin: 6px 0 10px; font-size: var(--fs-13); line-height: 1.7; color: var(--text-2); }
+.guest-fulltext mark {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.guest-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.guest-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.guest-card.is-plain { color: var(--text-3); font-size: var(--fs-13); }
+.guest-blanked { margin: 0 0 10px; font-size: var(--fs-13); line-height: 1.7; color: var(--text); }
+.guest-answer-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.guest-answer-row .input { flex: 1; min-width: 160px; }
+.guest-result { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.guest-result-label { font-size: var(--fs-12); }
+.guest-result.is-ok .guest-result-label { color: var(--solid, #2e7d32); }
+.guest-result.is-bad .guest-result-label { color: var(--blind, #c62828); }
+.guest-cells { display: flex; flex-wrap: wrap; gap: 2px; font-family: var(--font-mono); }
+.guest-cell { padding: 1px 3px; border-radius: 3px; font-size: var(--fs-13); }
+.guest-cell.is-ok { background: color-mix(in srgb, var(--solid, #2e7d32) 16%, transparent); }
+.guest-cell.is-bad { background: color-mix(in srgb, var(--blind, #c62828) 20%, transparent); text-decoration: underline; }
+.guest-cell.is-extra { background: color-mix(in srgb, var(--text-3) 20%, transparent); opacity: 0.7; }
+@media (max-width: 640px) {
+  .guest-samples { grid-template-columns: 1fr; }
+  .guest-overlay { padding: 12px; }
+}

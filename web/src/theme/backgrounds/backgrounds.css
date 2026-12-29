@@ -1,0 +1,310 @@
+/* Shared stage, canvas and readability styles for the sci-fi background engines. */
+.scifi-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: strict;
+}
+
+.scifi-bg-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scifi-bg-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scifi-bg-root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scifi-bg-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scifi-bg-root[data-fallback='true'] .scifi-bg-canvas {
+  display: none;
+}
+
+.scifi-bg-canvas-ready {
+  opacity: 1;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scifi-bg-canvas-ready {
+    transition: none;
+  }
+}
+
+/* Custom local background image layer (same fixed bottom layer contract). */
+.custom-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.custom-bg-image {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+}
+
+/* ---------- Active background foreground: translucent frosted glass ---------- */
+html[data-skin-bg='true'] {
+  --skin-glass: rgba(250, 247, 242, 0.44);
+  --skin-glass-strong: rgba(250, 247, 242, 0.54);
+  --skin-glass-soft: rgba(250, 247, 242, 0.40);
+  --skin-glass-menu: rgba(250, 247, 242, 0.60);
+  --skin-glass-border: rgba(255, 252, 246, 0.62);
+  --skin-glass-highlight: rgba(255, 255, 255, 0.55);
+  --skin-glass-shadow: 0 18px 42px -28px rgba(72, 48, 28, 0.36);
+  --skin-glass-blur: blur(14px) saturate(135%);
+}
+
+html[data-skin-bg='true'][data-theme='dark'] {
+  --skin-glass: rgba(24, 22, 20, 0.36);
+  --skin-glass-strong: rgba(24, 22, 20, 0.50);
+  --skin-glass-soft: rgba(24, 22, 20, 0.40);
+  --skin-glass-menu: rgba(24, 22, 20, 0.56);
+  --skin-glass-border: rgba(255, 245, 235, 0.14);
+  --skin-glass-highlight: rgba(255, 245, 235, 0.10);
+  --skin-glass-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.68);
+  --skin-glass-blur: blur(14px) saturate(135%);
+}
+
+html[data-skin-bg='true'] .stage > .page,
+html[data-skin-bg='true'] .stage > .workspace,
+html[data-skin-bg='true'] .stage > .graph-page,
+html[data-skin-bg='true'] .stage > .study-page {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-skin-bg='true'] .rail {
+  background: var(--skin-glass);
+  border-bottom-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+  box-shadow: 0 12px 32px -26px rgba(20, 14, 9, 0.55);
+}
+
+html[data-skin-bg='true'] .rail-items {
+  background: var(--skin-glass-soft);
+  border: 1px solid var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+}
+
+html[data-skin-bg='true'] .rail-item[aria-current='page'] {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .tabbar {
+  background: var(--skin-glass);
+  border-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+}
+
+html[data-skin-bg='true'] .index-page,
+html[data-skin-bg='true'] .graph-page,
+html[data-skin-bg='true'] .study-page,
+html[data-skin-bg='true'] .review-page,
+html[data-skin-bg='true'] .workspace {
+  background: transparent;
+}
+
+/* Index ("全库 AI") hero, prompt input and quick suggestions float on frosted glass. */
+html[data-skin-bg='true'] .index-hero {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  padding: 18px 30px 17px;
+  border-radius: 24px;
+  border: 1px solid var(--skin-glass-border);
+  background: var(--skin-glass);
+  backdrop-filter: var(--skin-glass-blur);
+  box-shadow: var(--skin-glass-shadow), inset 0 1px 0 var(--skin-glass-highlight);
+  transition: background-color 180ms var(--ease, ease);
+}
+
+html[data-skin-bg='true'] .index-hero:hover {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .index-hero h1 {
+  color: var(--text);
+  text-shadow: 0 1px 0 var(--skin-glass-highlight);
+}
+
+html[data-skin-bg='true'] .index-hero p {
+  color: var(--text-2);
+}
+
+html[data-skin-bg='true'] .index-spark {
+  color: var(--accent-ink);
+}
+
+html[data-skin-bg='true'] .prompt-bar__field {
+  background: var(--skin-glass);
+  box-shadow: inset 0 0 0 1px var(--skin-glass-border), inset 0 1px 0 var(--skin-glass-highlight), var(--skin-glass-shadow);
+  backdrop-filter: var(--skin-glass-blur);
+  transition: background-color 180ms var(--ease, ease);
+}
+
+html[data-skin-bg='true'] .prompt-bar__field:focus-within,
+html[data-skin-bg='true'] .prompt-bar__field:hover {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .prompt-bar__menu {
+  background: var(--skin-glass-menu);
+  border: 1px solid var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+}
+
+html[data-skin-bg='true'] .index-hints {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--skin-glass-border);
+  background: var(--skin-glass-soft);
+  backdrop-filter: var(--skin-glass-blur);
+  color: var(--text-2);
+  box-shadow: var(--skin-glass-shadow), inset 0 1px 0 var(--skin-glass-highlight);
+  transition: background-color 180ms var(--ease, ease);
+}
+
+html[data-skin-bg='true'] .index-hints:hover {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .index-hints kbd {
+  background: var(--skin-glass);
+  color: var(--text);
+  border-color: var(--skin-glass-border);
+}
+
+html[data-skin-bg='true'] .index-ai,
+html[data-skin-bg='true'] .index-vibe-banner,
+html[data-skin-bg='true'] .hit {
+  background: var(--skin-glass);
+  border-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+  box-shadow: var(--skin-glass-shadow), inset 0 1px 0 var(--skin-glass-highlight);
+  transition: background-color 180ms var(--ease, ease);
+}
+
+html[data-skin-bg='true'] .hit:hover,
+html[data-skin-bg='true'] .hit:focus-within {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .vibe-scope {
+  --paper: transparent;
+  --sheet: var(--skin-glass);
+  --rule: var(--skin-glass-border);
+  --ink: var(--text);
+  --ink-2: var(--text-2);
+  --ink-3: var(--text-3);
+  --code-bg: var(--skin-glass-soft);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-suggestions,
+html[data-skin-bg='true'] .vibe-home .vibe-suggest-empty,
+html[data-skin-bg='true'] .vibe-home .vibe-pill,
+html[data-skin-bg='true'] .vibe-home .vibe-topic,
+html[data-skin-bg='true'] .vibe-home .vibe-model,
+html[data-skin-bg='true'] .vibe-top,
+html[data-skin-bg='true'] .vibe-compose,
+html[data-skin-bg='true'] .vibe-fig,
+html[data-skin-bg='true'] .vibe-card {
+  background: var(--skin-glass);
+  border-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+  box-shadow: var(--skin-glass-shadow), inset 0 1px 0 var(--skin-glass-highlight);
+  transition: background-color 180ms var(--ease, ease);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-suggestions:hover,
+html[data-skin-bg='true'] .vibe-home .vibe-topic:hover,
+html[data-skin-bg='true'] .vibe-home .vibe-model:hover {
+  background: var(--skin-glass-strong);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-pill {
+  color: var(--text);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-pill:hover {
+  background: var(--skin-glass-strong);
+  color: var(--accent-ink);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-suggestions-head {
+  color: var(--text-2);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-refresh {
+  background: var(--skin-glass-soft);
+  color: var(--accent-ink);
+  border: 1px solid var(--skin-glass-border);
+}
+
+html[data-skin-bg='true'] .vibe-home .vibe-suggest-go {
+  background: var(--skin-glass);
+  color: var(--accent-ink);
+  border-color: var(--skin-glass-border);
+}
+
+/* Other pages with scopes explicitly enabled keep the same translucent card language. */
+html[data-skin-bg='true'] .library,
+html[data-skin-bg='true'] .library.library-v8 {
+  background: var(--skin-glass-soft);
+  border-right-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+}
+
+html[data-skin-bg='true'] .note-pane,
+html[data-skin-bg='true'] .source-pane {
+  background: var(--skin-glass);
+  backdrop-filter: var(--skin-glass-blur);
+}
+
+html[data-skin-bg='true'] .study-panel,
+html[data-skin-bg='true'] .rv-card {
+  background: var(--skin-glass);
+  border-color: var(--skin-glass-border);
+  backdrop-filter: var(--skin-glass-blur);
+  box-shadow: var(--skin-glass-shadow), inset 0 1px 0 var(--skin-glass-highlight);
+}
+
+html[data-skin-bg='true'] .graph-page {
+  --kg-bg: transparent;
+}

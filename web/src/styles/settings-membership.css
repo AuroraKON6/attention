@@ -1,0 +1,44 @@
+/* V14-21/27/28 settings: membership management, outbound audit and season/BYOK redeem. */
+.membership-redeem-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.membership-redeem-tabs button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill, 999px);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+.membership-redeem-tabs button.is-active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft, var(--surface-2));
+}
+.membership-success-text {
+  margin: 8px 0 0;
+  font-size: var(--fs-12);
+  color: var(--solid, #2e7d32);
+}
+.sc-manage-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.sc-manage-row strong { font-size: var(--fs-14); color: var(--text); }
+.sc-manage-status { margin: 0 0 6px; font-weight: 600; color: var(--text); }
+.sc-manage-cancel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
+.sc-manage-cancel .sc-choice { flex-wrap: wrap; }
+.sc-audit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sc-audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

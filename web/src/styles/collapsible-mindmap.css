@@ -1,0 +1,135 @@
+/* v1.2.0 shared collapsible mindmap (Studio + knowledge graph note view). */
+.collapsible-mindmap {
+  position: relative; width: 100%; height: 100%; min-width: 0; min-height: 280px; overflow: hidden;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(circle at 20% 16%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 50%),
+    var(--bg-sunken, var(--bg));
+  color: var(--text);
+}
+.collapsible-mindmap.note-mindmap { flex: 1; min-height: 0; height: auto; border-radius: 0; }
+.collapsible-mindmap[data-panning='true'] { cursor: grabbing; }
+.collapsible-mindmap .cmm-stage {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+}
+.collapsible-mindmap .cmm-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.collapsible-mindmap .cmm-edge-line {
+  fill: none; stroke: color-mix(in srgb, var(--accent) 34%, var(--text-4, var(--text-3)));
+  stroke-width: 1.6; opacity: .62; transition: stroke .15s, opacity .15s, stroke-width .15s;
+}
+.collapsible-mindmap .cmm-edge[data-selected='true'] .cmm-edge-line,
+.collapsible-mindmap .cmm-edge:hover .cmm-edge-line { stroke: var(--accent); opacity: .95; stroke-width: 2.5; }
+.collapsible-mindmap .cmm-edge-hit {
+  fill: none; stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: pointer; outline: none;
+}
+.collapsible-mindmap .cmm-edge-hit:focus-visible { stroke: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.collapsible-mindmap .cmm-node-wrap {
+  position: absolute; pointer-events: none; z-index: 1;
+  transition: left 180ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
+    top 180ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)), opacity 180ms ease-out;
+  animation: cmm-node-in 180ms var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+.collapsible-mindmap .cmm-node-wrap[data-selected='true'] { z-index: 2; }
+.collapsible-mindmap .cmm-node-wrap[data-depth='0'],
+.collapsible-mindmap .cmm-main[data-depth='0'] { --cmm-bg: color-mix(in srgb, var(--accent) 20%, var(--surface)); --cmm-ink: var(--accent-ink); --cmm-border: color-mix(in srgb, var(--accent) 42%, transparent); }
+.collapsible-mindmap .cmm-node-wrap[data-depth='1'],
+.collapsible-mindmap .cmm-main[data-depth='1'] { --cmm-bg: color-mix(in srgb, #2f7d6d 17%, var(--surface)); --cmm-ink: #26705f; --cmm-border: color-mix(in srgb, #2f7d6d 34%, transparent); }
+.collapsible-mindmap .cmm-node-wrap[data-depth='2'],
+.collapsible-mindmap .cmm-main[data-depth='2'] { --cmm-bg: color-mix(in srgb, #5b5a9a 16%, var(--surface)); --cmm-ink: #4a4887; --cmm-border: color-mix(in srgb, #5b5a9a 34%, transparent); }
+.collapsible-mindmap .cmm-node-wrap[data-depth='3'],
+.collapsible-mindmap .cmm-main[data-depth='3'] { --cmm-bg: color-mix(in srgb, #a5762a 15%, var(--surface)); --cmm-ink: #8a5f17; --cmm-border: color-mix(in srgb, #a5762a 32%, transparent); }
+.collapsible-mindmap .cmm-node-wrap[data-depth='4'],
+.collapsible-mindmap .cmm-main[data-depth='4'] { --cmm-bg: color-mix(in srgb, #2f6f86 15%, var(--surface)); --cmm-ink: #246277; --cmm-border: color-mix(in srgb, #2f6f86 32%, transparent); }
+[data-theme='dark'] .collapsible-mindmap .cmm-main[data-depth='0'] { --cmm-bg: color-mix(in srgb, #e08b6c 26%, var(--surface)); --cmm-ink: #ffd2bd; }
+[data-theme='dark'] .collapsible-mindmap .cmm-main[data-depth='1'] { --cmm-bg: color-mix(in srgb, #56b39d 22%, var(--surface)); --cmm-ink: #a9ecd8; }
+[data-theme='dark'] .collapsible-mindmap .cmm-main[data-depth='2'] { --cmm-bg: color-mix(in srgb, #9290e0 22%, var(--surface)); --cmm-ink: #cfceff; }
+[data-theme='dark'] .collapsible-mindmap .cmm-main[data-depth='3'] { --cmm-bg: color-mix(in srgb, #d2a24e 20%, var(--surface)); --cmm-ink: #f2d79d; }
+[data-theme='dark'] .collapsible-mindmap .cmm-main[data-depth='4'] { --cmm-bg: color-mix(in srgb, #56a8c2 20%, var(--surface)); --cmm-ink: #b6e7f5; }
+
+/* Main pill button (higher specificity overrides legacy .nmm-node rules). */
+.collapsible-mindmap .cmm-main,
+.collapsible-mindmap .nmm-node[data-depth] {
+  pointer-events: auto; position: relative; height: 100%; min-width: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start; gap: 1px; padding: 0 14px; text-align: left; overflow: hidden;
+  border-radius: 999px; border: 1px solid var(--cmm-border, var(--line-strong));
+  background: var(--cmm-bg, var(--surface)); color: var(--cmm-ink, var(--text));
+  box-shadow: 0 5px 16px -9px rgba(22, 15, 10, .42);
+  transition: transform .16s var(--ease-out, ease-out), box-shadow .16s, border-color .16s, background .16s;
+  transform: none;
+}
+.collapsible-mindmap .cmm-main:hover,
+.collapsible-mindmap .nmm-node[data-depth]:hover { transform: translateY(-1px); box-shadow: 0 9px 22px -10px rgba(22, 15, 10, .5); }
+.collapsible-mindmap .cmm-main:focus-visible,
+.collapsible-mindmap .nmm-node[data-depth]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.collapsible-mindmap .cmm-main[data-selected='true'],
+.collapsible-mindmap .nmm-node[data-selected='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft, var(--accent-softer)), 0 10px 24px -12px rgba(22, 15, 10, .5);
+}
+.collapsible-mindmap .cmm-main[data-kind='root'],
+.collapsible-mindmap .nmm-node[data-kind='root'] { font-weight: 700; }
+.collapsible-mindmap .cmm-node-title,
+.collapsible-mindmap .nmm-node-title {
+  max-width: 100%; font-size: 13px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.collapsible-mindmap .cmm-main[data-kind='root'] .cmm-node-title,
+.collapsible-mindmap .nmm-node[data-kind='root'] .nmm-node-title { font-size: 14px; font-weight: 720; }
+.collapsible-mindmap .cmm-node-summary,
+.collapsible-mindmap .nmm-node-summary { display: none; }
+
+/* Toggle bubble is a sibling button, never nested inside the node button. */
+.collapsible-mindmap .cmm-toggle {
+  pointer-events: auto; position: absolute; right: 0; top: 50%; width: 24px; height: 24px;
+  transform: translateY(-50%); display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2);
+  box-shadow: 0 2px 8px -4px rgba(22, 15, 10, .4);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.collapsible-mindmap .cmm-toggle:hover { background: var(--accent-soft, var(--accent-softer)); color: var(--accent-ink); border-color: var(--accent); }
+.collapsible-mindmap .cmm-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.collapsible-mindmap .cmm-toggle svg { transition: transform 180ms var(--ease-out, ease-out); }
+.collapsible-mindmap .cmm-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+/* Bottom-right floating toolbox. */
+.collapsible-mindmap .cmm-zoom {
+  position: absolute; right: 14px; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 2px;
+  max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; padding: 4px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: var(--shadow-md, 0 6px 20px -8px rgba(20, 14, 10, .35));
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.collapsible-mindmap .cmm-zoom button {
+  min-width: 30px; min-height: 30px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 0; background: transparent; color: var(--text-2);
+  font-size: 10px; font-weight: 750; letter-spacing: .02em;
+}
+.collapsible-mindmap .cmm-zoom button:hover { background: var(--surface-hover); color: var(--text); }
+.collapsible-mindmap .cmm-zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.collapsible-mindmap .cmm-zoom output {
+  min-width: 38px; padding: 0 4px; text-align: center; font-size: 11px; color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.collapsible-mindmap .cmm-empty { margin: 0; padding: 48px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+.collapsible-mindmap .cmm-export-error {
+  position: absolute; left: 12px; bottom: 14px; z-index: 6; margin: 0; padding: 6px 10px;
+  border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--blind); font-size: 12px;
+}
+
+@keyframes cmm-node-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 520px) {
+  .collapsible-mindmap .cmm-zoom { right: 8px; bottom: 8px; }
+  .collapsible-mindmap .cmm-zoom button { min-width: 28px; min-height: 28px; padding: 0 5px; }
+  .collapsible-mindmap .cmm-zoom output { min-width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-mindmap .cmm-node-wrap { transition: none; animation: none; }
+  .collapsible-mindmap .cmm-main, .collapsible-mindmap .cmm-toggle svg { transition: none; }
+}

@@ -1,0 +1,489 @@
+/* ---------- Buttons ---------- */
+.btn {
+  --h: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--h);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  user-select: none;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.99);
+}
+.btn svg {
+  flex: none;
+}
+.btn-sm {
+  --h: 28px;
+  padding: 0 10px;
+  font-size: var(--fs-12);
+  border-radius: var(--r-sm);
+}
+.btn-lg {
+  --h: 40px;
+  padding: 0 18px;
+  font-size: var(--fs-14);
+  border-radius: var(--r-lg);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 3px rgba(25, 58, 47, .13);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--line-strong);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.btn-ghost {
+  color: var(--text-2);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.btn-soft {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.btn-soft:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.btn:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+.btn-icon {
+  width: var(--h);
+  padding: 0;
+}
+
+/* ---------- Segmented control ---------- */
+.seg {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.seg-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--text-3);
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease);
+}
+.seg-item:hover:not(:disabled) {
+  color: var(--text);
+}
+.seg-item[aria-pressed='true'] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.seg-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-base) var(--ease-out), width var(--t-base) var(--ease-out);
+}
+[data-theme='dark'] .seg-thumb {
+  background: var(--surface-hover);
+}
+.seg-sm .seg-item {
+  height: 24px;
+  padding: 0 9px;
+  font-size: var(--fs-12);
+}
+
+/* ---------- Surfaces ---------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.hairline {
+  border: 1px solid var(--line);
+}
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* ---------- Pills / badges ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-11);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pill-solid {
+  color: var(--solid);
+  background: var(--solid-soft);
+  box-shadow: none;
+}
+.pill-fading {
+  color: var(--fading);
+  background: var(--fading-soft);
+  box-shadow: none;
+}
+.pill-blindspot {
+  color: var(--blind);
+  background: var(--blind-soft);
+  box-shadow: none;
+}
+.pill-accent {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+.dot-solid {
+  background: var(--solid);
+}
+.dot-fading {
+  background: var(--fading);
+  animation: breathe 2.4s var(--ease) infinite;
+}
+.dot-blindspot {
+  background: var(--blind);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 0 var(--line);
+}
+
+/* ---------- Inputs ---------- */
+.input,
+.textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  padding: 0 12px;
+  height: 36px;
+  font-size: var(--fs-14);
+  transition: box-shadow var(--t-fast) var(--ease);
+}
+.textarea {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-4);
+}
+.input:focus,
+.textarea:focus {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft);
+}
+.input:disabled,
+.textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Skeleton ---------- */
+.skel {
+  display: block;
+  border-radius: var(--r-sm);
+  background: var(--skeleton);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: rise-in var(--t-base) var(--ease-out);
+}
+.banner > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.banner-body {
+  flex: 1;
+  min-width: 0;
+}
+.banner-title {
+  font-weight: 500;
+  color: var(--text);
+}
+.banner-desc {
+  color: var(--text-2);
+}
+.banner-danger > svg {
+  color: var(--blind);
+}
+.banner-warn > svg {
+  color: var(--fading);
+}
+.banner-info > svg {
+  color: var(--accent);
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 56px 24px;
+  animation: rise-in var(--t-slow) var(--ease-out);
+}
+.empty-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.empty-title {
+  font-size: var(--fs-17);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.empty-desc {
+  max-width: 38ch;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ---------- Dialog ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 12, 18, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in var(--t-base) var(--ease);
+}
+.dialog {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  animation: pop-in var(--t-base) var(--ease-out);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 0 20px;
+}
+.dialog-title {
+  font-size: var(--fs-15);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dialog-body {
+  padding: 16px 20px 20px;
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+/* ---------- Toasts ---------- */
+.toasts {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .toasts {
+    bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  }
+}
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: pop-in var(--t-base) var(--ease-out);
+}
+.toast svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* ---------- Misc ---------- */
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.field-hint {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+.progress {
+  position: relative;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--t-slow) var(--ease-out);
+}
+.progress[data-full='true'] > i {
+  background: var(--blind);
+}
+
+/* ---------- Additions for the v3 workspace ---------- */
+.btn-danger {
+  background: var(--blind);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blind) 88%, #000);
+}
+.dialog.is-wide {
+  width: min(880px, 100%);
+}
+.dialog-text {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.section-label .subtle {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.space-loading {
+  height: 100%;
+}
+
+/* Touch screens: every tap target reaches 44 px without changing the desktop rhythm. */
+@media (pointer: coarse) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .seg-item, .seg-sm .seg-item { justify-content: center; }
+  .btn,
+  .btn-sm {
+    --h: 44px;
+  }
+}

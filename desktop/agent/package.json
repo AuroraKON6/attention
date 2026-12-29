@@ -1,0 +1,19 @@
+{
+  "name": "attention-agent",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone headless Attention agent engine with Read, Glob and Grep tools",
+  "scripts": {
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.80.0",
+    "@vscode/ripgrep": "1.18.0",
+    "picomatch": "4.0.4",
+    "zod": "4.3.6"
+  },
+  "trustedDependencies": [
+    "@vscode/ripgrep"
+  ]
+}

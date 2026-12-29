@@ -1,0 +1,13 @@
+{
+  "name": "Attention",
+  "short_name": "Attention",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#FAFAFB",
+  "background_color": "#FAFAFB",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
